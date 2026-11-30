@@ -113,3 +113,15 @@
   .minds-grid { grid-template-columns: 1fr; gap: var(--s-64); }
   .minds-grid__col:nth-child(3) { grid-template-columns: 1fr; }
 }
+
+/* Mind titles are long, so they use the readable academic serif (as inside
+   articles) instead of the wide display face. */
+.mind-card .mind-card__title {
+  font-family: var(--font-academic);
+  font-weight: 600;
+  font-size: clamp(20px, 1.6vw, 24px);
+  line-height: 1.3;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  word-spacing: normal;
+}

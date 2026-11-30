@@ -311,3 +311,17 @@
   .next-door:first-child { min-height: 70svh; padding: 16px 16px 32px; }
   .next-door__card { min-height: 240px; }
 }
+
+/* Latest Minds list: readable serif titles, sentence case. */
+.preview-list .preview-list__title {
+  font-family: var(--font-academic);
+  font-weight: 600;
+  font-size: clamp(24px, 2.4vw, 36px);
+  line-height: 1.2;
+  text-transform: none;
+  letter-spacing: -0.015em;
+  word-spacing: normal;
+}
+@media (max-width: 1023px), (hover: none) {
+  .preview-list .preview-list__title { font-size: clamp(19px, 4.6vw, 26px); }
+}
