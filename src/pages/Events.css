@@ -66,12 +66,18 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--s-24);
-  align-items: end;
-  padding-bottom: var(--s-128);
+  align-items: stretch;
+  padding-bottom: var(--s-64);
   border-bottom: 1px solid var(--line);
 }
 .ev-hero-media { grid-column: 1 / span 4; width: 100%; }
-.ev-hero-text { grid-column: 6 / span 7; display: grid; gap: var(--s-32); justify-items: start; }
+.ev-hero-text {
+  grid-column: 6 / span 7;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-24);
+}
 .ev-kicker { display: flex; gap: var(--s-24); color: var(--fg-dim); }
 .ev-title { max-width: 14ch; }
 .ev-when { color: var(--fg-dim); }
@@ -84,7 +90,7 @@
   gap: var(--s-24);
   padding-top: var(--s-64);
 }
-.ev-main { grid-column: 1 / span 8; }
+.ev-main { grid-column: 1 / -1; }
 .ev-block {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 6fr);
@@ -106,25 +112,34 @@
 .ev-list strong { color: var(--fg); font-weight: 600; }
 .ev-block-actions { display: flex; flex-wrap: wrap; gap: var(--s-32); padding-top: var(--s-12); }
 
-.ev-rail { grid-column: 10 / span 3; }
-.ev-rail-inner {
-  position: sticky;
-  top: var(--s-32);
+/* Deadline + facts card: in the hero row, pinned to the poster's bottom edge. */
+.ev-card {
+  width: 100%;
+  margin-top: auto;
   display: grid;
-  gap: var(--s-32);
+  gap: var(--s-24);
   justify-items: start;
+  padding: var(--s-24);
+  border-radius: var(--radius);
+  background: rgba(27, 38, 59, .55);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
-.ev-rail-meter { width: 100%; }
-.ev-facts { width: 100%; display: grid; }
+.ev-card-meter { width: 100%; }
+.ev-card .deadline-pill-container { border-top: 0; padding-top: 0; }
+.ev-facts {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s-24);
+}
 .ev-facts > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s-16);
+  display: grid;
+  gap: 6px;
   padding: 14px 0;
   border-top: 1px solid var(--line);
 }
 .ev-facts dt { color: var(--fg-dim); }
-.ev-facts dd { text-align: right; font-size: 14px; }
+.ev-facts dd { font-size: 15px; }
 
 /* ---- Problems ------------------------------------------------------------ */
 .ev-problems { padding-top: var(--s-64); }
@@ -148,10 +163,8 @@
   .event-card-wrap:nth-child(3n + 2) { margin-top: 0; }
   .ev-hero-media { grid-column: 1 / -1; max-width: 420px; }
   .ev-hero-text,
-  .ev-main,
-  .ev-rail { grid-column: 1 / -1; }
-  .ev-rail { order: -1; }
-  .ev-rail-inner { position: static; }
+  .ev-main { grid-column: 1 / -1; }
+  .ev-card { margin-top: var(--s-16); }
 }
 @media (max-width: 767px) {
   .events-cards { grid-template-columns: 1fr; }
@@ -201,4 +214,45 @@
 }
 @media (max-width: 1023px) {
   .ev .back-btn { top: calc(16px + var(--bar-h) + 8px); }
+}
+
+/* ---- Posters at their real shape (no cropping, nothing on top) -----------
+   Event posters are designed artwork, so they are shown whole. The card's
+   details sit below the poster instead of over it. */
+.event-card__media,
+.ev-hero-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--surface);
+}
+.event-card__media img,
+.ev-hero-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.event-card__media.is-blank,
+.ev-hero-media.is-blank { aspect-ratio: 4 / 5; }
+.event-card__media.is-blank > span,
+.ev-hero-media.is-blank > span { position: absolute; inset: 0; }
+
+.event-card__panel {
+  position: static;
+  margin-top: var(--s-16);
+  padding: var(--s-16) 0 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  gap: var(--s-16);
+}
+.event-card__top { color: var(--fg-dim); }
+.event-card__title { color: var(--fg); }
+.events-cards { align-items: start; }
+.ev-hero-media { align-self: start; }
+@media (min-width: 1024px) {
+  .ev-hero-media { grid-column: 1 / span 5; }
+  .ev-hero-text { grid-column: 7 / span 6; }
 }

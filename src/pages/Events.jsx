@@ -20,6 +20,12 @@ const getEventStatus = (event) => {
   return event.status || 'Upcoming'
 }
 
+// Default order everywhere: newest event first (by start date, then end date).
+const eventTime = (event) => new Date(event.startDate || event.endDate || 0).getTime() || 0
+function newestFirst(list) {
+  return [...list].sort((a, b) => eventTime(b) - eventTime(a))
+}
+
 function formatDate(value) {
   if (!value) return null
   const date = new Date(value)
@@ -43,7 +49,7 @@ const Arrow = () => (
 )
 
 export default function Events() {
-  const [events, setEvents] = useState(eventsData)
+  const [events, setEvents] = useState(() => newestFirst(eventsData))
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [activeView, setActiveView] = useState('details') // 'details' | 'problems' | 'results'
   const [isSubmissionModalOpen, setIsSubmissionModalOpen] = useState(false)
@@ -54,12 +60,23 @@ export default function Events() {
       .then(response => (response.ok ? response.json() : null))
       .then(result => {
         if (!active || !result?.managed) return
-        setEvents((result.documents || []).map(event => ({
+        const managed = (result.documents || []).map(event => ({
           ...event,
           id: event.id || event.slug?.current || event._id,
           image: typeof event.image === 'string' ? event.image : '',
-          details: Array.isArray(event.details) ? event.details : [],
-        })))
+          // Blank rows saved from the admin form are skipped, so a half-filled
+          // event never shows empty sections or an empty problem list.
+          details: (Array.isArray(event.details) ? event.details : [])
+            .map(detail => ({ ...detail, content: (detail.content || []).filter(line => line?.trim()) }))
+            .filter(detail => detail.sectionTitle?.trim() || detail.content.length),
+          problemStatements: (Array.isArray(event.problemStatements) ? event.problemStatements : [])
+            .filter(point => point?.text?.trim()),
+        }))
+        // Events published from the admin portal are added to the built-in
+        // archive (e.g. IRIDESCENT) instead of replacing it. A Sanity event
+        // with the same id takes over its built-in twin.
+        const ids = new Set(managed.map(event => event.id))
+        setEvents(newestFirst([...managed, ...eventsData.filter(event => !ids.has(event.id))]))
       })
       .catch(() => {})
     return () => { active = false }
@@ -109,7 +126,7 @@ export default function Events() {
                 return (
                   <Reveal key={event.id} index={i} className="event-card-wrap">
                     <button type="button" className="event-card" onClick={() => openEvent(event)}>
-                      <div className="event-card__media media-frame" style={{ aspectRatio: '4 / 5' }}>
+                      <div className={`event-card__media${event.image ? '' : ' is-blank'}`}>
                         {event.image
                           ? <img src={event.image} alt="" loading="lazy" />
                           : <span className="event-img-blank" aria-hidden="true" />}
@@ -135,7 +152,7 @@ export default function Events() {
             </ArrowLink>
 
             <header className="ev-hero">
-              <div className="ev-hero-media media-frame" style={{ aspectRatio: '4 / 5' }}>
+              <div className={`ev-hero-media${selectedEvent.image ? '' : ' is-blank'}`}>
                 {selectedEvent.image
                   ? <img src={selectedEvent.image} alt="" />
                   : <span className="event-img-blank" aria-hidden="true" />}
@@ -171,6 +188,30 @@ export default function Events() {
                     <ArrowLink href={getExternalLink(selectedEvent.ruleBookLink)}>Rule book</ArrowLink>
                   )}
                 </Reveal>
+
+                {/* Deadline and key facts sit beside the poster, in the hero row. */}
+                <Reveal as="aside" className="ev-card" trigger="mount" delay={0.8} aria-label="Event details">
+                  {selectedEvent.endDate && (
+                    <div className="ev-card-meter">
+                      <DeadlineMeter endDate={selectedEvent.endDate} startDate={selectedEvent.startDate} />
+                    </div>
+                  )}
+
+                  <dl className="ev-facts">
+                    <div><dt className="t-label">Format</dt><dd>{selectedEvent.type || 'Event'}</dd></div>
+                    <div><dt className="t-label">Status</dt><dd>{status}</dd></div>
+                    {formatDateTime(selectedEvent.startDate) && (
+                      <div><dt className="t-label">Starts</dt><dd>{formatDateTime(selectedEvent.startDate)}</dd></div>
+                    )}
+                    {formatDateTime(selectedEvent.endDate) && (
+                      <div><dt className="t-label">Ends</dt><dd>{formatDateTime(selectedEvent.endDate)}</dd></div>
+                    )}
+                  </dl>
+
+                  {hasProblems && activeView !== 'problems' && (
+                    <ArrowLink onClick={() => showView('problems')}>Problem statements</ArrowLink>
+                  )}
+                </Reveal>
               </div>
             </header>
 
@@ -197,8 +238,11 @@ export default function Events() {
                               </>
                             ) : withHighlights(point.text)}
                           </p>
-                          {point.url && (
-                            <ArrowLink href={getExternalLink(point.url.link)}>{point.url.name}</ArrowLink>
+                          {/* Admin-saved links are plain URLs; built-in ones are { name, link }. */}
+                          {(typeof point.url === 'string' ? point.url.trim() : point.url?.link) && (
+                            <ArrowLink href={getExternalLink(typeof point.url === 'string' ? point.url.trim() : point.url.link)}>
+                              {typeof point.url === 'string' ? 'Reference link' : point.url.name || 'Reference link'}
+                            </ArrowLink>
                           )}
                         </div>
                       </Reveal>
@@ -256,31 +300,6 @@ export default function Events() {
                     )
                   })}
                 </div>
-
-                <aside className="ev-rail" aria-label="Event details">
-                  <div className="ev-rail-inner">
-                    {selectedEvent.endDate && (
-                      <div className="ev-rail-meter">
-                        <DeadlineMeter endDate={selectedEvent.endDate} startDate={selectedEvent.startDate} />
-                      </div>
-                    )}
-
-                    <dl className="ev-facts">
-                      <div><dt className="t-label">Format</dt><dd>{selectedEvent.type || 'Event'}</dd></div>
-                      <div><dt className="t-label">Status</dt><dd>{status}</dd></div>
-                      {formatDateTime(selectedEvent.startDate) && (
-                        <div><dt className="t-label">Starts</dt><dd>{formatDateTime(selectedEvent.startDate)}</dd></div>
-                      )}
-                      {formatDateTime(selectedEvent.endDate) && (
-                        <div><dt className="t-label">Ends</dt><dd>{formatDateTime(selectedEvent.endDate)}</dd></div>
-                      )}
-                    </dl>
-
-                    {hasProblems && (
-                      <ArrowLink onClick={() => showView('problems')}>Problem statements</ArrowLink>
-                    )}
-                  </div>
-                </aside>
               </div>
             )}
           </div>

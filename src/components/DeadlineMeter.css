@@ -1,10 +1,15 @@
-/* Deadline meter: a quiet instrument readout, not a widget. */
+/* Deadline meter: a quiet instrument readout sized for the narrow side rail.
+   Row 1: status (left) and percentage left (right). Row 2: the countdown.
+   A 1px progress line runs along the bottom. */
 .deadline-pill-container {
   position: relative;
   display: grid;
-  grid-template-columns: auto 1px 1fr 1px auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'status meter'
+    'timer  timer';
   align-items: center;
-  gap: 14px;
+  gap: 14px 16px;
   width: 100%;
   padding: 16px 0 20px;
   border-top: 1px solid var(--line);
@@ -12,7 +17,10 @@
   font-family: var(--font-label);
 }
 .pill-segment { display: flex; align-items: center; min-width: 0; }
-.pill-divider { width: 1px; height: 28px; background: var(--line); }
+.segment-status { grid-area: status; }
+.segment-meter { grid-area: meter; justify-content: flex-end; }
+.segment-timer { grid-area: timer; }
+.pill-divider { display: none; }
 
 .status-badge {
   display: inline-flex;
@@ -29,15 +37,21 @@
 .flame-pulse { animation: dm-pulse 1.6s var(--ease-in-out) infinite alternate; }
 @keyframes dm-pulse { from { opacity: .45; } to { opacity: 1; } }
 
-.pill-countdown { display: flex; align-items: baseline; gap: 4px; font-family: var(--font-display); }
-.time-part { display: inline-flex; align-items: baseline; gap: 2px; }
-.time-part .num { font-weight: 400; font-size: 20px; letter-spacing: .02em; }
-.time-part small { font-family: var(--font-label); font-size: 9px; color: var(--fg-dim); text-transform: uppercase; }
-.colon { color: var(--fg-faint); }
+.pill-countdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  font-family: var(--font-display);
+}
+.time-part { display: inline-flex; align-items: baseline; gap: 3px; }
+.time-part .num { font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: .02em; }
+.time-part small { font-family: var(--font-label); font-size: 9px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: .08em; }
+.colon { color: var(--fg-faint); font-size: 18px; }
 .expired-text { font-size: 12px; color: var(--fg-dim); }
 
 .meter-ring-group { display: grid; justify-items: end; line-height: 1.1; }
-.meter-percent-val { font-family: var(--font-display); font-size: 16px; }
+.meter-percent-val { font-family: var(--font-display); font-size: 15px; }
 .meter-percent-sub { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-dim); }
 
 .pill-progress-track {

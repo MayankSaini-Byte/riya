@@ -54,7 +54,10 @@ export default async function handler(req, res) {
   try {
     const client = getClient()
     if (req.method === 'GET') {
-      const docs = await client.fetch('*[_type == $type] | order(_updatedAt desc)[0...200]', { type })
+      // Events list newest first (by start date, like the public site);
+      // everything else by most recently edited.
+      const order = type === 'siteEvent' ? 'coalesce(startDate, _createdAt) desc' : '_updatedAt desc'
+      const docs = await client.fetch(`*[_type == $type] | order(${order})[0...200]`, { type })
       return json(res, 200, { documents: docs, sanity: sanityConfig() })
     }
     if (!EDITORS[type].includes(user.role)) return json(res, 403, { error: 'Access denied' })

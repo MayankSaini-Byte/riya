@@ -83,7 +83,6 @@ export function localApi() {
 
         const url = new URL(req.url, 'http://localhost')
         const route = url.pathname.replace(/^\/api\//, '').replace(/\/+$/, '')
-        const file = join(apiDir, `${route}.js`)
 
         const sendJson = (status, body) => {
           res.statusCode = status
@@ -91,15 +90,25 @@ export function localApi() {
           res.end(JSON.stringify(body))
         }
 
-        try {
-          await stat(file)
-        } catch {
-          return sendJson(404, { error: `No local API route for /api/${route}` })
+        // Resolve like Vercel: an exact file (api/<route>.js) wins, otherwise
+        // a dynamic segment file (api/<area>/[route].js) receives the last
+        // path segment as req.query.route.
+        const exists = async path => { try { await stat(path); return true } catch { return false } }
+        let file = join(apiDir, `${route}.js`)
+        const dynamicParams = {}
+        if (!(await exists(file))) {
+          const slash = route.lastIndexOf('/')
+          const dynamic = slash > 0 ? join(apiDir, route.slice(0, slash), '[route].js') : null
+          if (!dynamic || !(await exists(dynamic))) {
+            return sendJson(404, { error: `No local API route for /api/${route}` })
+          }
+          file = dynamic
+          dynamicParams.route = route.slice(slash + 1)
         }
 
         try {
           // Shape the request the way the Vercel runtime would.
-          req.query = Object.fromEntries(url.searchParams.entries())
+          req.query = { ...Object.fromEntries(url.searchParams.entries()), ...dynamicParams }
           req.body = await readBody(req)
           req.headers['x-forwarded-proto'] = 'http' // so the same-origin check matches http://localhost
           if (!req.headers['x-real-ip']) req.headers['x-real-ip'] = '127.0.0.1'

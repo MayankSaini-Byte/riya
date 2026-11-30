@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fetchPublic, isSanityImageUrl, sniffImageType } from '../server/sanity.js'
-import { mediumFeedFor, metaTags } from '../api/admin/link-preview.js'
+import { mediumFeedFor, metaTags } from '../handlers/admin/link-preview.js'
 
 test('images are identified by their bytes, not their name', () => {
   assert.equal(sniffImageType(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])), 'image/png')

@@ -32,12 +32,13 @@ Ideathon submissions still POST to an external Google Apps Script endpoint. Its 
 ## Important files
 
 - `src/pages/AdminPortal.jsx` and `AdminPortal.css`: protected content, access, and moderation workspace.
-- `api/auth/` and `server/security.js`: sessions, role validation, login rate limiting, password verification, Upstash storage.
-- `api/admin/content.js`: role-checked Sanity document reads/writes (Minds excluded).
-- `api/admin/users.js`, `api/admin/build-in-public.js`, `api/admin/build-in-public-projects.js`: Super Admin account management, application moderation, and Build in Public project management.
-- `api/public/build-in-public.js`: published project listing and project-specific contribution submission API.
+- `api/{admin,auth,public}/[route].js` and `server/router.js`: the only three Vercel functions (the Hobby plan allows 12). Each dispatches `/api/<area>/<name>` to `handlers/<area>/<name>.js`, so URLs are unchanged. Add a new endpoint by creating the handler and registering it in its area's `[route].js`.
+- `handlers/auth/` and `server/security.js`: sessions, role validation, login rate limiting, password verification, Upstash storage.
+- `handlers/admin/content.js`: role-checked Sanity document reads/writes (Minds excluded).
+- `handlers/admin/users.js`, `handlers/admin/build-in-public.js`, `handlers/admin/build-in-public-projects.js`: Super Admin account management, application moderation, and Build in Public project management.
+- `handlers/public/build-in-public.js`: published project listing and project-specific contribution submission API.
 - `server/build-in-public-projects.js`: Upstash-backed project store and initial Open AI Agent Framework record.
-- `api/public/content.js`: public projections limited to published event/result/announcement fields.
+- `handlers/public/content.js`: public projections limited to published event/result/announcement fields.
 - `scripts/create-password-hash.mjs`: interactive masked scrypt hash generator.
 - `scripts/generate-session-secret.mjs`: session secret generator.
 - `src/lib/events.js`, `eventSpecificData.json`, `resultsData.js`: legacy local content/fallback inputs.
