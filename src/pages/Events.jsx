@@ -254,8 +254,14 @@ export default function Events() {
               <div key="details-view" className="ev-body events-view">
                 <div className="ev-main">
                   {selectedEvent.details.map((detail, index) => {
-                    const isSubmission = detail.isSubmissionSection || detail.tag === 'PRESENTATION'
+                    // Only sections explicitly marked as the submission section get the form.
+                    const isSubmission = Boolean(detail.isSubmissionSection)
                     const showProblems = detail.tag === 'CHALLENGES' && hasProblems
+                    // Links an organiser adds to a section (e.g. a Google Form for a round).
+                    const submissionLink = detail.submissionLink?.trim()
+                    const documentLink = detail.documentLink?.trim()
+                    const sectionRuleBook = detail.ruleBookLink?.trim()
+                    const hasLinks = Boolean(submissionLink || documentLink || sectionRuleBook)
 
                     return (
                       <Reveal as="section" key={index} className="ev-block">
@@ -281,9 +287,22 @@ export default function Events() {
                             })}
                           </ul>
 
-                          {(isSubmission || showProblems) && (
+                          {(isSubmission || showProblems || hasLinks) && (
                             <div className="ev-block-actions">
-                              {isSubmission && (
+                              {submissionLink && (
+                                isOpen ? (
+                                  <ArrowLink variant="solid" href={getExternalLink(submissionLink)}>Submit</ArrowLink>
+                                ) : (
+                                  <ArrowLink disabled>Submissions closed</ArrowLink>
+                                )
+                              )}
+                              {documentLink && (
+                                <ArrowLink href={getExternalLink(documentLink)}>Open document</ArrowLink>
+                              )}
+                              {sectionRuleBook && sectionRuleBook !== selectedEvent.ruleBookLink && (
+                                <ArrowLink href={getExternalLink(sectionRuleBook)}>Rule book</ArrowLink>
+                              )}
+                              {isSubmission && !submissionLink && (
                                 isOpen ? (
                                   <ArrowLink variant="solid" onClick={() => setIsSubmissionModalOpen(true)}>Submit idea</ArrowLink>
                                 ) : (
