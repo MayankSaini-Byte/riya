@@ -90,19 +90,19 @@ export function localApi() {
           res.end(JSON.stringify(body))
         }
 
-        // Resolve like Vercel: an exact file (api/<route>.js) wins, otherwise
-        // a dynamic segment file (api/<area>/[route].js) receives the last
-        // path segment as req.query.route.
+        // Resolve like the vercel.json rewrites: an exact file (api/<route>.js)
+        // wins, otherwise /api/<area>/<name> goes to api/<area>.js with
+        // req.query.route = <name>.
         const exists = async path => { try { await stat(path); return true } catch { return false } }
         let file = join(apiDir, `${route}.js`)
         const dynamicParams = {}
         if (!(await exists(file))) {
-          const slash = route.lastIndexOf('/')
-          const dynamic = slash > 0 ? join(apiDir, route.slice(0, slash), '[route].js') : null
-          if (!dynamic || !(await exists(dynamic))) {
+          const slash = route.indexOf('/')
+          const areaFile = slash > 0 ? join(apiDir, `${route.slice(0, slash)}.js`) : null
+          if (!areaFile || !(await exists(areaFile))) {
             return sendJson(404, { error: `No local API route for /api/${route}` })
           }
-          file = dynamic
+          file = areaFile
           dynamicParams.route = route.slice(slash + 1)
         }
 

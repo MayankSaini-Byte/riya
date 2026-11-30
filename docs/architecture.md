@@ -32,7 +32,7 @@ Ideathon submissions still POST to an external Google Apps Script endpoint. Its 
 ## Important files
 
 - `src/pages/AdminPortal.jsx` and `AdminPortal.css`: protected content, access, and moderation workspace.
-- `api/{admin,auth,public}/[route].js` and `server/router.js`: the only three Vercel functions (the Hobby plan allows 12). Each dispatches `/api/<area>/<name>` to `handlers/<area>/<name>.js`, so URLs are unchanged. Add a new endpoint by creating the handler and registering it in its area's `[route].js`.
+- `api/admin.js`, `api/auth.js`, `api/public.js` and `server/router.js`: the only three Vercel functions (the Hobby plan allows 12). `vercel.json` rewrites `/api/<area>/<name>` to `/api/<area>?route=<name>`, and the router calls `handlers/<area>/<name>.js`, so URLs are unchanged. Add an endpoint by creating the handler and registering it in `api/<area>.js`.
 - `handlers/auth/` and `server/security.js`: sessions, role validation, login rate limiting, password verification, Upstash storage.
 - `handlers/admin/content.js`: role-checked Sanity document reads/writes (Minds excluded).
 - `handlers/admin/users.js`, `handlers/admin/build-in-public.js`, `handlers/admin/build-in-public-projects.js`: Super Admin account management, application moderation, and Build in Public project management.

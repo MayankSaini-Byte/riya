@@ -1,7 +1,8 @@
 // Vercel's Hobby plan allows 12 serverless functions per deployment. Instead
-// of one function per endpoint, each API area (admin, auth, public) is a single
-// function at api/<area>/[route].js that hands the request to the matching
-// handler in handlers/<area>/<route>.js. Public URLs are unchanged.
+// of one function per endpoint, each API area is a single function
+// (api/admin.js, api/auth.js, api/public.js). vercel.json rewrites
+// /api/<area>/<name> to /api/<area>?route=<name>, and this router hands the
+// request to handlers/<area>/<name>.js. Public URLs are unchanged.
 export function createRouter(routes) {
   return async function route(req, res) {
     const query = req.query || {}
@@ -13,7 +14,7 @@ export function createRouter(routes) {
       res.end(JSON.stringify({ error: 'Not found' }))
       return
     }
-    // The dynamic segment is routing data, not an input to the handler.
+    // The route name is routing data, not an input to the handler.
     const { route: _ignored, ...rest } = query
     req.query = rest
     return handler(req, res)

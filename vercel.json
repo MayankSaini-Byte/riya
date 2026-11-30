@@ -17,8 +17,11 @@
     }
   ],
   "rewrites": [
+    { "source": "/api/admin/:route", "destination": "/api/admin?route=:route" },
+    { "source": "/api/auth/:route", "destination": "/api/auth?route=:route" },
+    { "source": "/api/public/:route", "destination": "/api/public?route=:route" },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
