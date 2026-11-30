@@ -1,15 +1,7 @@
 import { Link } from 'react-router-dom'
-
-const SITE = {
-  name: import.meta.env.VITE_SITE_NAME || 'Binary Minds',
-  house: import.meta.env.VITE_SITE_HOUSE || 'Kaziranga House',
-  logoPath: import.meta.env.VITE_BRAND_LOGO || '/binary-minds-logo.jpg',
-}
-
-const SOCIALS = JSON.parse(
-  import.meta.env.VITE_SOCIALS || 
-  '[{"label":"YouTube","icon":"yt","url":"https://www.youtube.com/@KazirangaHouse"},{"label":"Instagram","icon":"ig","url":"https://www.instagram.com/kaziranga_iitm/"},{"label":"LinkedIn","icon":"li","url":"https://www.linkedin.com/company/kaziranga-iitm"}]'
-)
+import { JOIN_URL, KAZIRANGA_URL, SITE, SOCIALS } from '../lib/site'
+import { ArrowLink, Reveal, SplitTitle, scrollToTarget } from '../motion'
+import { useSitePages } from '../lib/siteSettings'
 
 function SocialIcon({ icon }) {
   switch (icon) {
@@ -36,63 +28,70 @@ function SocialIcon({ icon }) {
   }
 }
 
+const EXPLORE = [
+  { to: '/', label: 'Home' },
+  { to: '/minds', label: 'Our Minds', page: 'showMinds' },
+  { to: '/build-in-public', label: 'Build in Public', page: 'showBuildInPublic' },
+  { to: '/events', label: 'Events', page: 'showEvents' },
+]
+
+// Closing chapter: one large serif line condensing in view, then the index.
 export default function Footer() {
+  const pages = useSitePages()
+  const explore = EXPLORE.filter(item => !item.page || pages[item.page])
   return (
-    <footer className="footer">
-      <div className="footer-top-border"></div>
-      <div className="footer-content">
-        
-        {/* Brand Section */}
-        <div className="footer-brand-section">
-          <Link to="/" className="footer-logo cursor-target">
-            <img className="footer-logo-icon" src={SITE.logoPath} alt="Binary Minds logo" />
-            <div className="footer-logo-text">
-              <h2>{SITE.name}</h2>
-              <span>{SITE.house}</span>
+    <footer className="footer" data-theme="dark">
+      <div className="container footer__inner">
+        <div className="footer__statement">
+          <p className="t-label footer__eyebrow">{SITE.name} — {SITE.house}</p>
+          <SplitTitle as="p" className="t-h1 footer__line" spacing="0.3em" duration={1.5}>
+            Where curiosity meets <em>code.</em>
+          </SplitTitle>
+          <Reveal className="footer__cta" index={2}>
+            <ArrowLink href={JOIN_URL}>Join the community</ArrowLink>
+          </Reveal>
+        </div>
+
+        <div className="footer__grid u-grid">
+          <Reveal className="footer__brand">
+            <img src={SITE.logoPath} alt="" className="footer__logo" />
+            <div>
+              <p className="t-h6">{SITE.name}</p>
+              <a href={KAZIRANGA_URL} target="_blank" rel="noopener noreferrer" className="t-label footer__house">{SITE.house} ↗</a>
             </div>
-          </Link>
-          <p className="footer-tagline">
-            Where curiosity meets code. Deep dives into tech, AI, and everything in between — curated by our community.
-          </p>
+          </Reveal>
+          <Reveal className="footer__col" index={1}>
+            <p className="t-label footer__heading">Explore</p>
+            <ul className="dim-group">
+              {explore.map(item => (
+                <li key={item.to}><Link to={item.to} className="dim-item footer__link">{item.label}</Link></li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal className="footer__col" index={2}>
+            <p className="t-label footer__heading">Connect</p>
+            <ul className="dim-group">
+              {SOCIALS.map(s => (
+                <li key={s.url}>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="dim-item footer__link footer__social">
+                    <span className="footer__icon" aria-hidden="true"><SocialIcon icon={s.icon} /></span>
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal className="footer__col footer__about" index={3}>
+            <p className="t-label footer__heading">About</p>
+            <p className="footer__tagline">
+              Deep dives into tech, AI, and everything in between — curated by our community.
+            </p>
+          </Reveal>
         </div>
 
-        {/* Quick Links */}
-        <div className="footer-links-section">
-          <h3>Explore</h3>
-          <nav className="footer-nav">
-            <Link to="/" className="footer-link cursor-target">Home</Link>
-            <Link to="/minds" className="footer-link cursor-target">Our Minds</Link>
-            <Link to="/build-in-public" className="footer-link cursor-target">Build in Public</Link>
-            <Link to="/events" className="footer-link cursor-target">Events</Link>
-          </nav>
-        </div>
-
-        {/* Socials */}
-        <div className="footer-social-section">
-          <h3>Connect</h3>
-          <div className="footer-social-list">
-            {SOCIALS.map(social => (
-              <a
-                key={social.label}
-                href={social.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-social-item cursor-target"
-              >
-                <div className="footer-social-icon">
-                  <SocialIcon icon={social.icon} />
-                </div>
-                <span>{social.label}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-      </div>
-
-      <div className="footer-bottom">
-        <div className="footer-copyright">
-          © {new Date().getFullYear()} {SITE.name}. All rights reserved.
+        <div className="footer__base">
+          <p className="t-label">© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
+          <ArrowLink onClick={() => scrollToTarget(0, { duration: 1.2 })} className="footer__top">Back to top</ArrowLink>
         </div>
       </div>
     </footer>

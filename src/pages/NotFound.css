@@ -1,0 +1,28 @@
+.not-found {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--ink-black-300);
+}
+.not-found__field { position: absolute; inset: 0; opacity: .55; }
+.not-found__inner {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--s-24);
+  padding-top: var(--s-128);
+  padding-bottom: var(--s-128);
+}
+.not-found__label { color: var(--fg-dim); }
+.not-found__code {
+  font-family: var(--font-outline);
+  font-weight: 400;
+  font-size: clamp(120px, 22vw, 320px);
+  line-height: .9;
+}
+.not-found__text { max-width: 44ch; color: var(--fg-dim); line-height: 1.6; }
+.not-found__actions { display: flex; flex-wrap: wrap; gap: var(--s-32); margin-top: var(--s-16); }

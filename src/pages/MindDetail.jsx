@@ -3,60 +3,82 @@ import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import ArticlePreview from '../components/ArticlePreview'
 import MindViewer from '../components/MindViewer'
-import MindMinimap from '../components/MindMinimap'
 import PageTransition from '../components/PageTransition'
-import { fetchMind as loadMind } from '../lib/sanity'
-import { FiArrowLeft } from 'react-icons/fi'
+import { fetchMind as loadMind, fetchMinds } from '../lib/sanity'
+
+// Up to two other minds for the end of the article, preferring ones that share
+// a topic with this one, then the most recent.
+function pickRelated(current, all) {
+  const slug = current?.slug?.current
+  const topics = new Set(Array.isArray(current?.categories) ? current.categories : [])
+  return (all || [])
+    .filter(other => other?.slug?.current && other.slug.current !== slug)
+    .map((other, order) => ({
+      other,
+      order,
+      shared: (other.categories || []).filter(topic => topics.has(topic)).length,
+    }))
+    .sort((a, b) => b.shared - a.shared || a.order - b.order)
+    .slice(0, 2)
+    .map(({ other }) => other)
+}
 
 export default function MindDetail() {
   const { slug } = useParams()
   const [mind, setMind] = useState(null)
+  const [related, setRelated] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    async function fetchMind() {
-      try {
-        const fetchedMind = await loadMind(slug)
-        setMind(fetchedMind)
-      } catch (err) {
-        console.error("Failed to fetch mind from Sanity:", err)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchMind()
+    // "Keep reading" moves between minds on this same route, so each change of
+    // slug starts clean, and a slow earlier request can't overwrite a newer one.
+    let active = true
+    setLoading(true)
+    setMind(null)
+    setRelated([])
+    Promise.all([loadMind(slug), fetchMinds().catch(() => [])])
+      .then(([found, all]) => {
+        if (!active) return
+        setMind(found)
+        setRelated(pickRelated(found, all))
+      })
+      .catch(err => console.error('Failed to fetch mind from Sanity:', err))
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
   }, [slug])
 
+  const hasBody = Array.isArray(mind?.body) && mind.body.length > 0
+
   return (
-    <PageTransition className="page mind-detail-page">
+    <PageTransition className="page mind-detail-page" data-theme="light">
       <div className="mind-detail-container">
-        <motion.div 
-          className="back-link-wrapper"
-          initial={{ opacity: 0, x: -20 }}
+        <motion.nav
+          className="article-topnav"
+          aria-label="Minds"
+          initial={{ opacity: 0, x: -12 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.4 }}
         >
-          <Link to="/minds" className="back-link minimal-back cursor-target" title="Back to Archive">
-            <FiArrowLeft size={24} />
+          <Link to="/minds" className="article-topnav-link">
+            <span aria-hidden="true">←</span> All minds
           </Link>
-        </motion.div>
+        </motion.nav>
 
         {loading ? (
-          <div className="pdf-loading">
+          <div className="pdf-loading" role="status">
             <div className="spinner" />
-            <p>Loading Issue...</p>
+            <p>Loading…</p>
           </div>
-        ) : mind?.articleUrl ? (
+        ) : mind?.articleUrl && !hasBody ? (
+          // A link-out card only when there is nothing written here to read.
           <ArticlePreview mind={mind} />
         ) : mind ? (
-          <>
-            <MindMinimap body={mind.body} />
-            <MindViewer mind={mind} fullWidth />
-          </>
+          <MindViewer mind={mind} related={related} fullWidth />
         ) : (
           <div className="mind-viewer empty-state">
-            <h3>Issue Not Found</h3>
-            <p>The requested edition could not be found.</p>
+            <h3>This mind isn't here</h3>
+            <p>It may have been moved or unpublished.</p>
+            <Link to="/minds" className="article-back-all">← All minds</Link>
           </div>
         )}
       </div>

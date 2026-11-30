@@ -23,9 +23,12 @@
   --bm-ink: var(--paper); --bm-muted: var(--paper-2); --bm-faint: var(--paper-3);
   --bm-rule: var(--hair); --bm-accent: var(--paper); --bm-accent-ink: #141210;
 
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
-  padding: 104px var(--pad) 112px;
-  background: radial-gradient(120% 80% at 50% -10%, rgba(180, 150, 110, 0.06), transparent 60%), var(--ground);
+  padding: 84px var(--pad) 96px;
+  /* Transparent ground so the site-wide hexagon grid reads through. */
+  background: radial-gradient(120% 80% at 50% -10%, rgba(180, 150, 110, 0.06), transparent 60%);
   color: var(--paper);
   font-family: var(--body);
 }
@@ -38,8 +41,8 @@
 
 .bp-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 46px; padding: 0 22px; border: 1px solid transparent; border-radius: 999px;
-  font: 600 0.92rem/1 var(--body); white-space: nowrap; cursor: pointer;
+  height: 38px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px;
+  font: 600 0.82rem/1 var(--body); white-space: nowrap; cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.25s var(--ease);
 }
 .bp-btn-light { background: var(--paper); color: #171511; }
@@ -48,34 +51,34 @@
 .bp-btn-ghost:hover { border-color: var(--paper); }
 .bp-btn-glass { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.1); color: #ffffff; backdrop-filter: blur(10px); }
 .bp-btn-glass:hover { background: rgba(255, 255, 255, 0.18); }
-.bp-btn-lg { height: 54px; padding: 0 28px; font-size: 1rem; }
+.bp-btn-lg { height: 44px; padding: 0 22px; font-size: 0.9rem; }
 
 .bp-bar {
-  display: grid; gap: 18px; margin-bottom: 22px; padding: 20px 22px;
-  border: 1px solid var(--hair); border-radius: 26px;
-  background: linear-gradient(180deg, rgba(243, 240, 234, 0.04), rgba(243, 240, 234, 0.015));
+  display: grid; gap: 12px; margin-bottom: 16px; padding: 12px 16px;
+  border: 1px solid var(--hair); border-radius: 18px;
+  background: var(--panel);
 }
-.bp-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.bp-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.bp-brand img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--hair-2); }
-.bp-brand h1 { font: 600 1.5rem/1.1 var(--display); letter-spacing: -0.03em; }
-.bp-brand p { margin-top: 3px; color: var(--paper-3); font-size: 0.78rem; letter-spacing: 0.04em; }
-.bp-bar-actions { display: flex; gap: 10px; }
+.bp-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bp-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bp-brand img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--hair-2); }
+.bp-brand h1 { font: 600 1.1rem/1.1 var(--display); letter-spacing: -0.03em; }
+.bp-brand p { margin-top: 2px; color: var(--paper-3); font-size: 0.68rem; letter-spacing: 0.04em; }
+.bp-bar-actions { display: flex; gap: 8px; }
 .bp-search {
-  display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 18px;
+  display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px;
   border: 1px solid var(--hair); border-radius: 999px; background: rgba(0, 0, 0, 0.25); color: var(--paper-3);
 }
 .bp-search:focus-within { border-color: var(--hair-2); color: var(--paper); }
-.bp-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--paper); font: 400 1.02rem var(--body); outline: none; }
+.bp-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--paper); font: 400 0.9rem var(--body); outline: none; }
 .bp-search input::placeholder { color: var(--paper-3); }
 .bp-search input::-webkit-search-cancel-button { display: none; }
 .bp-search-clear { border: 0; background: none; color: var(--paper-3); font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .bp-search-clear:hover { color: var(--paper); }
 
-.bp-pills { display: flex; flex-wrap: wrap; gap: 9px; margin: 24px 0; }
+.bp-pills { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0; }
 .bp-pills button {
-  height: 40px; padding: 0 18px; border: 1px solid var(--hair-2); border-radius: 999px;
-  background: transparent; color: var(--paper-2); font: 600 0.72rem/1 var(--body);
+  height: 31px; padding: 0 13px; border: 1px solid var(--hair-2); border-radius: 999px;
+  background: transparent; color: var(--paper-2); font: 600 0.65rem/1 var(--body);
   letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
@@ -86,8 +89,8 @@
 .bp-cover { position: relative; width: 100%; height: 100%; overflow: hidden; background: color-mix(in srgb, var(--tint, #3b352e) 70%, #000000); }
 .bp-cover-wash { position: absolute; inset: -12%; background-size: cover; background-position: center; filter: blur(34px) saturate(1.3); transform: scale(1.1); pointer-events: none; }
 .bp-cover-img {
-  position: absolute; inset: 11% 13% 0; width: 74%; height: 92%; margin: 0 auto;
-  object-fit: cover; object-position: top; border-radius: 12px 12px 0 0;
+  position: absolute; inset: 0; width: 74%; height: 92%; margin: auto;
+  object-fit: cover; object-position: center; border-radius: 12px;
   box-shadow: 0 30px 60px -22px rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .bp-cover-blank { display: grid; place-items: center; background: linear-gradient(160deg, color-mix(in srgb, var(--tint, #3b352e) 85%, #ffffff 15%), color-mix(in srgb, var(--tint, #3b352e) 75%, #000000 25%)); }
@@ -223,3 +226,103 @@
   background: #141210;
 }
 .bp .jd-panel h2 { font-family: var(--display); }
+
+/* =============================================================================
+   Redesign layer: Binary Minds palette, Rostex display, square 4px radii,
+   caps labels, room for the nav rail. Overrides the warm theme above.
+   ============================================================================= */
+.bp {
+  --ground: var(--ink-black-500);
+  --panel: var(--prussian-blue-500);
+  --paper: var(--alabaster-grey-500);
+  --paper-2: var(--dusty-denim-700);
+  --paper-3: var(--dusty-denim-500);
+  --hair: rgba(129, 155, 185, .2);
+  --hair-2: rgba(129, 155, 185, .4);
+  --display: 'Rostex', 'Archivo', sans-serif;
+  --body: 'Archivo', system-ui, sans-serif;
+  --ease: cubic-bezier(.215, .61, .355, 1);
+  --bm-ground: var(--ink-black-300); --bm-surface: var(--prussian-blue-500); --bm-raised: var(--prussian-blue-400);
+  --bm-hover: var(--prussian-blue-600); --bm-accent-ink: var(--ink-black-300);
+  padding: var(--s-128) var(--container-pad) var(--s-128) calc(var(--container-left) + var(--container-pad));
+  background: var(--ink-black-500);
+}
+@media (max-width: 1023px) {
+  .bp { padding-top: calc(16px + var(--bar-h) + var(--s-32)); }
+}
+.bp .bp-wrap { max-width: none; }
+.bp :focus-visible { outline: 1px solid var(--dusty-denim-700); border-radius: var(--radius); }
+
+/* Display type */
+.bp .bp-brand h1,
+.bp .bp-hero-title,
+.bp .bp-section-head h2,
+.bp .bp-card-body h3,
+.bp .bp-block h2,
+.bp .ink-steps h2,
+.bp .bp-stats strong,
+.bp .bp-cover-blank span,
+.bp .jd-panel h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  word-spacing: .4em;
+}
+.bp .bp-hero-title { font-size: var(--fs-h2); line-height: 1.06; }
+.bp .bp-section-head h2 { font-size: var(--fs-h4); }
+.bp .bp-card-body h3 { font-size: 18px; line-height: 1.3; }
+.bp .bp-block h2,
+.bp .ink-steps h2 { font-size: var(--fs-h5); }
+.bp .bp-stats strong { font-size: var(--fs-h3); }
+.bp .bp-cover-blank span { font-family: var(--font-outline); }
+
+/* Labels & buttons: caps, square */
+.bp .bp-btn,
+.bp .bp-pill,
+.bp .bp-level,
+.bp .bp-tag,
+.bp .bp-back {
+  font-family: var(--font-label);
+  font-stretch: 125%;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  border-radius: var(--radius);
+}
+.bp .bp-btn { height: 44px; padding: 0 20px; transition: background-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease), border-color var(--d-fast) var(--ease); }
+.bp .bp-btn:hover { transform: none; }
+.bp .bp-btn-light { background: var(--alabaster-grey-500); color: var(--ink-black-300); border-color: var(--alabaster-grey-500); }
+.bp .bp-btn-light:hover { background: transparent; color: var(--alabaster-grey-500); }
+.bp .bp-btn-ghost,
+.bp .bp-btn-glass { background: transparent; border-color: var(--hair-2); color: var(--alabaster-grey-500); backdrop-filter: none; }
+.bp .bp-btn-ghost:hover,
+.bp .bp-btn-glass:hover { border-color: var(--alabaster-grey-500); background: transparent; }
+
+/* Surfaces */
+.bp .bp-bar { border-radius: var(--radius); background: rgba(27, 38, 59, .6); }
+.bp .bp-search { border-radius: var(--radius); background: transparent; }
+.bp .bp-hero,
+.bp .bp-hero-loading { border-radius: var(--radius); }
+.bp .bp-hero-media,
+.bp .bp-card-media,
+.bp .bp-cover-img { border-radius: 2px; }
+.bp .bp-card { border-radius: var(--radius); transition: border-color var(--d-base) var(--ease), transform var(--d-base) var(--ease); }
+.bp .bp-card:hover { border-color: var(--hair-2); }
+.bp .bp-card-media img { transition: transform 1.2s var(--ease); }
+.bp .bp-card:hover .bp-card-media img { transform: scale(1.04); }
+.bp .bp-level { background: var(--alabaster-grey-500); color: var(--ink-black-300); }
+.bp .bp-tags li { border-radius: var(--radius); }
+.bp .bp-side-sticky { border-radius: var(--radius); top: var(--s-32); }
+.bp .bp-error { border-radius: var(--radius); border-color: rgba(172, 186, 203, .35); background: rgba(27, 38, 59, .5); color: var(--dusty-denim-800); }
+.bp .bp-prose { color: var(--alabaster-grey-400); }
+
+/* Project tints are replaced by the palette so every project sits in one system. */
+.bp .bp-hero { background: linear-gradient(160deg, var(--prussian-blue-500), var(--ink-black-400)); box-shadow: inset 0 0 0 1px var(--hair); }
+.bp .bp-wash,
+.bp .bp-cover-wash { display: none; }
+.bp .bp-card { background: var(--prussian-blue-400); }
+.bp .bp-card:hover { background: var(--prussian-blue-500); }
+.bp .bp-cover { background: var(--ink-black-400); }
+.bp .bp-avatar { background: var(--dusk-blue-500); }

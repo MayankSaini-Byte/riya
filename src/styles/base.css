@@ -1,0 +1,253 @@
+/* ==========================================================================
+   Base: reset, document, typography utilities, layout utilities.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--ink-black-300);
+}
+
+html.lenis,
+html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+img,
+video,
+canvas,
+svg { display: block; max-width: 100%; }
+
+a { color: inherit; text-decoration: none; }
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+ul, ol { list-style: none; }
+
+::selection { background: var(--fg); color: var(--bg); }
+
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--ink-black-300); }
+::-webkit-scrollbar-thumb { background: var(--dusk-blue-400); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--dusk-blue-500); }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+/* ---- Pages ------------------------------------------------------------- */
+.page {
+  position: relative;
+  flex: 1 0 auto;
+  width: 100%;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+[data-theme] {
+  background: var(--bg);
+  color: var(--fg);
+  transition: background-color var(--d-base) var(--ease), color var(--d-base) var(--ease);
+}
+
+/* ---- Layout ------------------------------------------------------------ */
+.container {
+  width: 100%;
+  padding-left: calc(var(--container-left) + var(--container-pad));
+  padding-right: var(--container-pad);
+}
+
+.u-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  row-gap: var(--s-12);
+}
+
+.section { padding-top: var(--s-192); padding-bottom: var(--s-192); }
+.section-sm { padding-top: var(--s-128); padding-bottom: var(--s-128); }
+@media (max-width: 767px) {
+  .section { padding-top: var(--s-128); padding-bottom: var(--s-128); }
+  .section-sm { padding-top: var(--s-64); padding-bottom: var(--s-64); }
+}
+
+.hairline { border: 0; border-top: 1px solid var(--line); }
+
+/* ---- Typography -------------------------------------------------------- */
+/* Display: Rostex, a wide caps-only techno face. Accent words (<em>) switch
+   to Rostex Outline, the way the reference switches to italic. */
+.t-display,
+.t-hero, .t-h1, .t-h2, .t-h3, .t-h4, .t-h5, .t-h6, .t-lead {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  word-spacing: 0.4em; /* Rostex's space glyph is very narrow */
+  text-wrap: balance;
+}
+
+.t-hero { font-size: var(--fs-hero); line-height: 1; }
+.t-h1 { font-size: var(--fs-h1); line-height: 1.04; }
+.t-h2 { font-size: var(--fs-h2); line-height: 1.06; }
+.t-h3 { font-size: var(--fs-h3); line-height: 1.08; }
+.t-h4 { font-size: var(--fs-h4); line-height: 1.1; }
+.t-h5 { font-size: var(--fs-h5); line-height: 1.15; }
+.t-h6 { font-size: var(--fs-h6); line-height: 1.25; }
+.t-lead { font-size: var(--fs-lead); line-height: 1.2; }
+
+.t-body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-body-serif);
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+.t-outline,
+.t-hero em, .t-h1 em, .t-h2 em, .t-h3 em, .t-h4 em, .t-h5 em, .t-h6 em, .t-lead em {
+  font-family: var(--font-outline);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.t-label,
+.t-caps {
+  font-family: var(--font-label);
+  font-stretch: 125%;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--ls-label);
+}
+.t-label { font-size: var(--fs-label); line-height: 1.4; }
+.t-caps { font-size: var(--fs-caps); line-height: 1.35; letter-spacing: 0.06em; }
+
+.t-dim { color: var(--fg-dim); }
+.t-upper { text-transform: uppercase; }
+
+/* A plain image frame (no reveal effect): fixed ratio, cover crop. */
+.media-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+}
+.media-frame > img,
+.media-frame > div,
+.media-frame > span {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Organiser highlights (==text== in event content). */
+mark.hl {
+  padding: 0.04em 0.32em;
+  border-radius: 2px;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-weight: 600;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---- Shared UI atoms --------------------------------------------------- */
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  border-top-color: var(--fg);
+  animation: bm-spin 1s linear infinite;
+}
+@keyframes bm-spin { to { transform: rotate(360deg); } }
+
+.state-block {
+  display: flex;
+  min-height: 50vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-24);
+  text-align: center;
+  color: var(--fg-dim);
+}
+
+.field {
+  display: grid;
+  gap: 10px;
+}
+.field-label { color: var(--fg-dim); }
+.field-input {
+  width: 100%;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid var(--line-strong);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  color: var(--fg);
+  transition: border-color var(--d-fast) var(--ease);
+  border-radius: 0;
+}
+.field-input::placeholder { color: var(--fg-faint); }
+.field-input:hover { border-bottom-color: var(--fg-dim); }
+.field-input:focus { outline: none; border-bottom-color: var(--fg); }
+textarea.field-input { resize: vertical; min-height: 110px; line-height: 1.5; }
+select.field-input { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 10px) 50%, calc(100% - 5px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+select.field-input option { background: var(--ink-black-500); color: var(--alabaster-grey-500); }
+
+/* ---- Reduced motion ---------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

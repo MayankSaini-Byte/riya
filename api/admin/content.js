@@ -8,6 +8,7 @@ const PERMISSIONS = {
   siteResult: ['super_admin', 'event_organizer', 'read_only'],
   siteAnnouncement: ['super_admin', 'content_editor', 'event_organizer', 'read_only'],
   mind: ['super_admin', 'content_editor', 'event_organizer', 'read_only'],
+  siteSettings: ['super_admin'],
 }
 
 const EDITORS = {
@@ -15,6 +16,7 @@ const EDITORS = {
   siteResult: ['super_admin', 'event_organizer'],
   siteAnnouncement: ['super_admin', 'content_editor', 'event_organizer'],
   mind: ['super_admin', 'content_editor'],
+  siteSettings: ['super_admin'],
 }
 
 function canPublish(type, role) {

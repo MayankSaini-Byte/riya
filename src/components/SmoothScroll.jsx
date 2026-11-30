@@ -1,41 +1,36 @@
 import { useEffect } from 'react'
 import Lenis from 'lenis'
-import 'lenis/dist/lenis.css'
-import gsap from '../lib/gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import gsap, { ScrollTrigger } from '../lib/gsap'
+import { env } from '../motion/env'
+import { setLenis } from '../motion/lenis'
 
-// `disabled` keeps native scrolling, e.g. in the admin portal, where Lenis
-// would swallow wheel events meant for the sidebar, menus and text areas.
+// Lenis settings measured on the reference: a fairly tight follow (lerp .3)
+// with the wheel distance halved, so scrolling reads long and deliberate.
+// `disabled` keeps native scrolling in the admin portal.
 export default function SmoothScroll({ children, disabled = false }) {
   useEffect(() => {
-    if (disabled) return undefined
-    // Initialize Lenis
+    if (disabled || env.reduced) return undefined
+
     const lenis = new Lenis({
-      duration: 1.6,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // https://www.desmos.com/calculator/brs54l4xou
-      direction: 'vertical',
-      gestureDirection: 'vertical',
-      smooth: true,
-      mouseMultiplier: 0.9,
-      smoothTouch: true,
-      touchMultiplier: 1.5,
-      infinite: false,
+      lerp: env.touch ? 0.6 : 0.3,
+      wheelMultiplier: 0.5,
+      touchMultiplier: 1.4,
+      smoothWheel: true,
+      syncTouch: false,
     })
+    setLenis(lenis)
 
-    // Integrate Lenis with GSAP ScrollTrigger
     lenis.on('scroll', ScrollTrigger.update)
-
-    // Keep a reference: the ticker can only remove the exact function it was given.
     const tick = (time) => lenis.raf(time * 1000)
     gsap.ticker.add(tick)
-
     gsap.ticker.lagSmoothing(0)
 
     return () => {
       gsap.ticker.remove(tick)
       lenis.destroy()
+      setLenis(null)
     }
   }, [disabled])
 
-  return <>{children}</>
+  return children
 }

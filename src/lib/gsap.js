@@ -7,6 +7,7 @@ import { Flip } from 'gsap/Flip';
 import { Draggable } from 'gsap/Draggable';
 import { Observer } from 'gsap/Observer';
 import { TextPlugin } from 'gsap/TextPlugin';
+import { SplitText } from 'gsap/SplitText';
 
 // Register all the free plugins globally
 gsap.registerPlugin(
@@ -17,7 +18,10 @@ gsap.registerPlugin(
   Flip,
   Draggable,
   Observer,
-  TextPlugin
+  TextPlugin,
+  SplitText
 );
+
+export { ScrollTrigger, SplitText, Flip, useGSAP };
 
 export default gsap;

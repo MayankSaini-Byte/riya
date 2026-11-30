@@ -1,292 +1,169 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import './MindViewer.css'
 import { PortableText } from '@portabletext/react'
 import { urlFor } from '../lib/sanity'
-import { FiFileText, FiCopy, FiCheck, FiPlay } from 'react-icons/fi'
+import ScrollIndex from './ScrollIndex'
+import { textToBlock } from '../pages/admin/portableText'
+
+// Short pieces of text inside a quiz or callout use the same **bold**,
+// *italic*, `code` and [link](…) as paragraphs, rendered through the article's
+// own mark styles — without being wrapped in a paragraph of their own.
+function Inline({ text }) {
+  return <PortableText value={[textToBlock(String(text || ''), 'normal')]} components={inlineComponents} />
+}
+
+// The same text with its markers removed, for places that take plain text
+// (an aria-label, say).
+const plain = (text) => String(text || '').replace(/\*\*|[*`]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+import { FiFileText, FiCopy, FiCheck } from 'react-icons/fi'
 import CodeMirror from '@uiw/react-codemirror'
 import { vscodeDark } from '@uiw/codemirror-theme-vscode'
 import { javascript } from '@codemirror/lang-javascript'
 import { python } from '@codemirror/lang-python'
 
-let pyodideInstance = null;
+// Code in an article is there to be read, not executed. Blocks are
+// syntax-highlighted and copyable; nothing is evaluated in the reader's
+// browser, so there is no runtime to download and nothing to go wrong.
+const LANGUAGE_LABELS = {
+  js: 'JavaScript', javascript: 'JavaScript', jsx: 'JavaScript',
+  ts: 'TypeScript', tsx: 'TypeScript', typescript: 'TypeScript',
+  py: 'Python', python: 'Python',
+  bash: 'Shell', sh: 'Shell', shell: 'Shell',
+  json: 'JSON', text: 'Text',
+}
 
-const loadPyodide = async () => {
-  if (pyodideInstance) return pyodideInstance;
-  if (!window.loadPyodide) {
-    await new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js';
-      script.onload = resolve;
-      script.onerror = reject;
-      document.head.appendChild(script);
-    });
+function normalizeLanguage(language) {
+  const key = String(language || '').toLowerCase()
+  return LANGUAGE_LABELS[key] || (language ? String(language) : 'Code')
+}
+
+function getLanguageExtension(language) {
+  const key = String(language || '').toLowerCase()
+  if (key === 'py' || key === 'python') return [python()]
+  if (['js', 'javascript', 'jsx', 'ts', 'tsx', 'typescript'].includes(key)) {
+    return [javascript({ jsx: true, typescript: key.startsWith('ts') })]
   }
-  pyodideInstance = await window.loadPyodide({
-    stdin: window.prompt,
-  });
-  return pyodideInstance;
-};
+  return []
+}
 
 const CodeBlock = ({ value }) => {
-  const [copied, setCopied] = useState(false);
-  const [codeContent, setCodeContent] = useState(value?.code || '');
-  const [output, setOutput] = useState(null);
-  const [isRunning, setIsRunning] = useState(false);
-  const [error, setError] = useState(false);
-
-  if (!value || !value.code) return null;
+  const [copied, setCopied] = useState(false)
+  if (!value || !value.code) return null
+  const code = value.code
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(codeContent);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const normalizeLanguage = (lang) => {
-    if (!lang) return 'javascript';
-    const l = lang.toLowerCase().trim();
-    if (['javascript', 'js', 'jsx', 'tsx', 'typescript', 'ts', 'node'].includes(l)) return 'javascript';
-    if (['python', 'py', 'python3'].includes(l)) return 'python';
-    if (['bash', 'sh', 'shell', 'zsh', 'batch', 'batchfile', 'bat', 'cmd', 'powershell', 'ps1', 'terminal'].includes(l)) return 'shell';
-    return l;
-  };
-
-  const getLanguageExtension = (lang) => {
-    const normalized = normalizeLanguage(lang);
-    if (normalized === 'python') return [python()];
-    return [javascript({ jsx: true })];
-  };
-
-  const executeWithInputs = async (queue) => {
-    setIsRunning(true);
-    setOutput('Running...');
-    setError(false);
-
-    let currentQueue = [...queue];
-    window.get_stdin_value = (promptText) => {
-      if (currentQueue.length > 0) return currentQueue.shift();
-      return window.prompt(promptText || "Enter input:") || "";
-    };
-
-    try {
-      const lang = normalizeLanguage(value.language);
-
-      if (lang === 'javascript') {
-        const result = await new Promise((resolve) => {
-          const iframe = document.createElement('iframe');
-          iframe.sandbox = 'allow-scripts';
-          iframe.style.display = 'none';
-
-          const timeout = setTimeout(() => {
-            resolve({ output: '⚠ Execution timed out (10s limit).', isError: true });
-            iframe.remove();
-          }, 10000);
-
-          const handler = (event) => {
-            if (event.source !== iframe.contentWindow) return;
-            clearTimeout(timeout);
-            window.removeEventListener('message', handler);
-            resolve(event.data);
-            iframe.remove();
-          };
-          window.addEventListener('message', handler);
-
-          const html = `<!DOCTYPE html><html><head><script>
-            const logs = [];
-            const stringify = (a) => typeof a === 'object' ? JSON.stringify(a) : String(a);
-            console.log = (...args) => logs.push(args.map(stringify).join(' '));
-            console.error = (...args) => logs.push(args.map(stringify).join(' '));
-            console.warn = (...args) => logs.push(args.map(stringify).join(' '));
-            
-            const inputs = ${JSON.stringify(queue)};
-            let inputIdx = 0;
-            window.prompt = (msg) => {
-              const val = inputs[inputIdx++] || '';
-              logs.push((msg || '') + val);
-              return val;
-            };
-
-            (async () => {
-              try {
-                const AsyncFn = Object.getPrototypeOf(async function(){}).constructor;
-                await new AsyncFn(${JSON.stringify(codeContent)})();
-                parent.postMessage({ output: logs.join('\\n') || 'Program exited successfully with no output.', isError: false }, '*');
-              } catch(e) {
-                parent.postMessage({ output: logs.join('\\n') + (logs.length ? '\\n' : '') + e.toString(), isError: true }, '*');
-              }
-            })();
-          <\/script></head><body></body></html>`;
-
-          iframe.srcdoc = html;
-          document.body.appendChild(iframe);
-        });
-
-        setOutput(result.output);
-        if (result.isError) setError(true);
-      } else if (lang === 'python') {
-        try {
-          const pyodide = await loadPyodide();
-          
-          let outputBuffer = [];
-          pyodide.setStdout({ batched: (msg) => outputBuffer.push(msg) });
-          pyodide.setStderr({ batched: (msg) => outputBuffer.push(msg) });
-
-          let code = codeContent;
-          const pipLines = code.split('\n').filter(line => /^\s*!?\s*pip\s+install\s+/i.test(line.trim()));
-          if (pipLines.length > 0) {
-            await pyodide.loadPackage('micropip');
-            const micropip = pyodide.pyimport('micropip');
-            for (const pipLine of pipLines) {
-              const pkgs = pipLine.replace(/^\s*!?\s*pip\s+install\s+/i, '').trim().split(/\s+/);
-              for (const pkg of pkgs) {
-                if (pkg && !pkg.startsWith('-')) {
-                  try {
-                    outputBuffer.push(`Installing ${pkg}...`);
-                    await micropip.install(pkg);
-                    outputBuffer.push(`✓ ${pkg} installed successfully`);
-                  } catch (installErr) {
-                    outputBuffer.push(`⚠ Could not install ${pkg}: ${installErr.message || installErr}`);
-                  }
-                }
-              }
-            }
-            code = code.split('\n').filter(line => !/^\s*!?\s*pip\s+install\s+/i.test(line.trim())).join('\n');
-          }
-
-          if (code.trim()) {
-            await pyodide.runPythonAsync(`
-import builtins
-import js
-def custom_input(prompt_text=""):
-    if prompt_text:
-        print(str(prompt_text), end="")
-    res = js.get_stdin_value(str(prompt_text))
-    print(res)
-    return res
-builtins.input = custom_input
-`);
-            await pyodide.runPythonAsync(code);
-          }
-          setOutput(outputBuffer.join('\n') || 'Program exited successfully with no output.');
-        } catch (e) {
-          setError(true);
-          setOutput(e.toString());
-        }
-      } else if (lang === 'shell') {
-        const trimmed = codeContent.trim();
-        if (/^\s*pip\s+install\s+/im.test(trimmed)) {
-          try {
-            const pyodide = await loadPyodide();
-            await pyodide.loadPackage('micropip');
-            const micropip = pyodide.pyimport('micropip');
-            
-            let outputBuffer = [];
-            const lines = trimmed.split('\n').filter(l => l.trim());
-            for (const line of lines) {
-              const match = line.trim().match(/^pip\s+install\s+(.+)/i);
-              if (match) {
-                const pkgs = match[1].trim().split(/\s+/);
-                for (const pkg of pkgs) {
-                  if (pkg && !pkg.startsWith('-')) {
-                    try {
-                      outputBuffer.push(`Installing ${pkg}...`);
-                      await micropip.install(pkg);
-                      outputBuffer.push(`✓ ${pkg} installed successfully`);
-                    } catch (installErr) {
-                      outputBuffer.push(`⚠ Could not install ${pkg}: ${installErr.message || installErr}`);
-                    }
-                  }
-                }
-              } else {
-                outputBuffer.push(`⚠ Shell command not supported in browser: ${line.trim()}`);
-              }
-            }
-            setOutput(outputBuffer.join('\n'));
-          } catch (e) {
-            setError(true);
-            setOutput(e.toString());
-          }
-        } else {
-          setOutput(
-            `⚠ Shell/terminal commands cannot run directly in the browser.\n\nTo run this, open a terminal on your machine and paste:\n\n  ${trimmed.split('\n')[0]}\n\nTip: Use the "Copy" button to copy the command.`
-          );
-          setError(true);
-        }
-      } else {
-        setOutput(`⚠ "${value.language}" is not yet supported by the inline compiler.\nSupported languages: JavaScript, TypeScript, Python\nShell commands (pip install) are handled via Pyodide.`);
-        setError(true);
-      }
-    } catch (err) {
-      setError(true);
-      setOutput(err.message);
-    } finally {
-      setIsRunning(false);
-    }
-  };
-
-  const handleRunCode = async () => {
-    await executeWithInputs([]);
-  };
-
-  const btnStyle = {
-    background: 'rgba(255,255,255,0.05)',
-    border: '1px solid rgba(255,255,255,0.1)',
-    borderRadius: '4px',
-    padding: '0.3rem 0.6rem',
-    color: 'rgba(255,255,255,0.8)',
-    cursor: 'pointer',
-    fontSize: '0.8rem',
-    fontFamily: 'monospace'
-  };
+    navigator.clipboard.writeText(code)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
 
   return (
-    <div style={{ margin: '2rem 0', borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 1rem', background: '#1e1e1e', borderBottom: '1px solid #333' }}>
-        <div style={{ color: '#888', fontSize: '0.85rem', fontFamily: 'monospace' }}>
+    <figure className="article-code">
+      <figcaption className="article-code-head">
+        <span className="article-code-lang">
           {value.filename || normalizeLanguage(value.language)}
-        </div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button onClick={handleRunCode} disabled={isRunning} style={{ ...btnStyle, opacity: isRunning ? 0.5 : 1 }}>
-            {isRunning ? 'Running...' : 'Run'}
-          </button>
-          <button onClick={handleCopy} style={btnStyle}>
-            {copied ? 'Copied!' : 'Copy'}
-          </button>
-        </div>
-      </div>
-      
-      {/* Editor */}
-      <div style={{ background: '#1e1e1e' }}>
-        <CodeMirror
-          value={codeContent}
-          theme={vscodeDark}
-          extensions={getLanguageExtension(value.language)}
-          onChange={(val) => setCodeContent(val)}
-          style={{ fontSize: '0.9rem', fontFamily: '"JetBrains Mono", monospace' }}
-        />
-      </div>
-
-      {/* Output Area (Only visible if output is not null) */}
-      {output !== null && (
-        <div style={{ padding: '1rem', background: '#0a0a0a', borderTop: '1px solid #333', fontFamily: 'monospace', fontSize: '0.85rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <div style={{ color: '#888' }}>Terminal Output</div>
-            <button onClick={() => setOutput(null)} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', fontSize: '0.75rem' }}>Clear</button>
-          </div>
-          <pre style={{ color: error ? '#ef4444' : '#10b981', margin: 0, whiteSpace: 'pre-wrap' }}>
-            {output}
-          </pre>
-        </div>
-      )}
-    </div>
-  );
-};
+        </span>
+        <button type="button" className="article-code-copy" onClick={handleCopy}>
+          {copied ? <FiCheck size={13} aria-hidden="true" /> : <FiCopy size={13} aria-hidden="true" />}
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      </figcaption>
+      <CodeMirror
+        value={code}
+        theme={vscodeDark}
+        extensions={getLanguageExtension(value.language)}
+        editable={false}
+        basicSetup={{
+          lineNumbers: true,
+          foldGutter: false,
+          highlightActiveLine: false,
+          highlightActiveLineGutter: false,
+        }}
+      />
+    </figure>
+  )
+}
 
 // Custom portable text components to match NextWork aesthetic
+// A quick check between sections. The reader picks, then checks; every option
+// is then marked right or wrong and the explanation opens, so a wrong answer
+// still teaches something. It can be retried, and nothing is recorded.
+const QuizBlock = ({ value }) => {
+  const options = Array.isArray(value?.options) ? value.options.filter(option => option?.text) : []
+  const multiple = value?.kind === 'multiple'
+  const [picked, setPicked] = useState([])
+  const [checked, setChecked] = useState(false)
+  if (!value?.question || options.length < 2) return null
+
+  const correctKeys = options.filter(option => option.correct).map(option => option._key)
+  const isRight = checked
+    && picked.length === correctKeys.length
+    && picked.every(key => correctKeys.includes(key))
+
+  const toggle = (key) => {
+    if (checked) return
+    if (multiple) setPicked(current => (current.includes(key) ? current.filter(k => k !== key) : [...current, key]))
+    else setPicked([key])
+  }
+
+  const reset = () => { setPicked([]); setChecked(false) }
+
+  return (
+    <fieldset className={`article-quiz${checked ? (isRight ? ' is-right' : ' is-wrong') : ''}`}>
+      <legend className="article-quiz-label">
+        Quick check · {multiple ? 'Select all that apply' : 'Pick one'}
+      </legend>
+      <p className="article-quiz-question"><Inline text={value.question} /></p>
+
+      <div className="article-quiz-options" role={multiple ? 'group' : 'radiogroup'} aria-label={plain(value.question)}>
+        {options.map((option, index) => {
+          const chosen = picked.includes(option._key)
+          let state = ''
+          if (checked && option.correct) state = 'is-correct'
+          else if (checked && chosen) state = 'is-incorrect'
+          return (
+            <button
+              key={option._key || index}
+              type="button"
+              role={multiple ? 'checkbox' : 'radio'}
+              aria-checked={chosen}
+              className={`article-quiz-option${chosen ? ' is-chosen' : ''} ${state}`.trim()}
+              disabled={checked}
+              onClick={() => toggle(option._key)}
+            >
+              <span className={`article-quiz-mark${multiple ? ' is-box' : ''}`} aria-hidden="true" />
+              <span className="article-quiz-text"><Inline text={option.text} /></span>
+              {checked && option.correct && <span className="article-quiz-tag">Correct</span>}
+              {checked && chosen && !option.correct && <span className="article-quiz-tag">Your pick</span>}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="article-quiz-foot" aria-live="polite">
+        {!checked ? (
+          <button type="button" className="article-quiz-check" disabled={!picked.length} onClick={() => setChecked(true)}>
+            Check answer
+          </button>
+        ) : (
+          <>
+            <p className="article-quiz-result">
+              {isRight ? 'Correct.' : multiple ? 'Not quite — check which ones you missed.' : 'Not quite.'}
+              {value.explanation && <span> <Inline text={value.explanation} /></span>}
+            </p>
+            <button type="button" className="article-quiz-retry" onClick={reset}>Try again</button>
+          </>
+        )}
+      </div>
+    </fieldset>
+  )
+}
+
 const components = {
   types: {
+    quiz: QuizBlock,
     image: ({ value }) => {
       if (!value?.asset?._ref) return null
       return (
@@ -301,18 +178,17 @@ const components = {
       )
     },
     code: CodeBlock,
+    // An aside set off from the prose. Named by its job, in the same words the
+    // editor uses, so what the writer picked is what the reader sees.
     callout: ({ value }) => {
-      const config = {
-        info: { bg: 'rgba(56, 189, 248, 0.1)', border: '#38bdf8', icon: '💡' },
-        warning: { bg: 'rgba(250, 204, 21, 0.1)', border: '#facc15', icon: '⚠️' },
-        success: { bg: 'rgba(74, 222, 128, 0.1)', border: '#4ade80', icon: '✅' },
-      }
-      const style = config[value.intent || 'info']
+      if (!value?.text) return null
+      const intent = ['info', 'warning', 'success'].includes(value.intent) ? value.intent : 'info'
+      const label = { info: 'Tip', warning: 'Watch out', success: 'Key point' }[intent]
       return (
-        <div style={{ padding: '1rem 1.5rem', margin: '2rem 0', background: style.bg, borderLeft: `4px solid ${style.border}`, borderRadius: '0 8px 8px 0', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-          <span style={{ fontSize: '1.2rem', marginTop: '2px' }}>{style.icon}</span>
-          <p style={{ margin: 0, color: 'rgba(255,255,255,0.9)', lineHeight: 1.6 }}>{value.text}</p>
-        </div>
+        <aside className={`article-callout is-${intent}`}>
+          <span className="article-callout-label">{label}</span>
+          <p><Inline text={value.text} /></p>
+        </aside>
       )
     },
   },
@@ -340,7 +216,36 @@ const components = {
   },
 }
 
-export default function MindViewer({ mind, fullWidth = false }) {
+// The article's marks (bold, code, links), with a plain paragraph rendered as
+// bare inline content — so Inline text sits inside whatever wraps it.
+const inlineComponents = {
+  ...components,
+  block: { normal: ({ children }) => <>{children}</> },
+}
+
+// Reading time from what is actually read: prose at a reading pace, code at a
+// scanning pace, and a moment for each question.
+function readingMinutes(body) {
+  const words = (Array.isArray(body) ? body : []).reduce((total, block) => {
+    if (block?._type === 'block') {
+      const text = (block.children || []).map(span => span?.text || '').join(' ')
+      return total + text.split(/\s+/).filter(Boolean).length
+    }
+    if (block?._type === 'code') return total + String(block.code || '').split('\n').length * 3
+    if (block?._type === 'quiz') return total + 40
+    return total
+  }, 0)
+  return Math.max(1, Math.round(words / 220))
+}
+
+function notebookLink(url) {
+  if (!url) return null
+  if (url.includes('colab.research.google.com')) return 'Open in Colab'
+  if (url.includes('kaggle.com')) return 'Open in Kaggle'
+  return 'Open the notebook'
+}
+
+export default function MindViewer({ mind, fullWidth = false, related = [] }) {
   if (!mind) {
     return (
       <div className="mind-viewer empty-state">
@@ -351,24 +256,17 @@ export default function MindViewer({ mind, fullWidth = false }) {
     )
   }
 
-  const { title, publishedAt, mainImage, body, notebookUrl, authorName } = mind
-  const date = publishedAt ? new Date(publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Draft'
-
-  const getNotebookBadge = (url) => {
-    if (!url) return null;
-    if (url.includes('colab.research.google.com')) {
-      return { type: 'image', src: 'https://colab.research.google.com/assets/colab-badge.svg', alt: 'Open in Colab' };
-    }
-    if (url.includes('kaggle.com')) {
-      return { type: 'image', src: 'https://kaggle.com/static/images/open-in-kaggle.svg', alt: 'Open in Kaggle' };
-    }
-    return { type: 'fallback' };
-  };
-
-  const badgeConfig = getNotebookBadge(notebookUrl);
+  const { title, publishedAt, mainImage, body, notebookUrl, authorName, excerpt, categories } = mind
+  const author = authorName || 'Binary Minds'
+  const date = publishedAt
+    ? new Date(publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+    : null
+  const topics = Array.isArray(categories) ? categories.filter(Boolean).slice(0, 3) : []
+  const minutes = readingMinutes(body)
+  const notebook = notebookLink(notebookUrl)
 
   return (
-    <motion.div
+    <motion.article
       key={mind.slug?.current || title}
       className={`mind-viewer prose ${fullWidth ? 'full-width' : ''}`}
       initial={{ opacity: 0, y: 20 }}
@@ -376,92 +274,87 @@ export default function MindViewer({ mind, fullWidth = false }) {
       transition={{ duration: 0.5 }}
     >
       <div className="article-content-wrapper">
-        {/* Main Image */}
-        {mainImage && (
-          <div className="article-main-image" style={{ marginBottom: '2rem' }}>
-            <img 
-              src={urlFor(mainImage).auto('format').fit('max').width(1200).url()} 
-              alt={title || 'Mind Cover'} 
-              style={{ width: '100%', borderRadius: '12px', objectFit: 'cover', maxHeight: '500px' }}
-            />
+        {/* What you are about to read comes first; the picture comes after. */}
+        <header className="article-masthead">
+          {topics.length > 0 && <p className="article-eyebrow">{topics.join(' · ')}</p>}
+          <h1 className="article-title">{title}</h1>
+          {excerpt && <p className="article-dek">{excerpt}</p>}
+
+          <div className="article-byline">
+            <span className="article-author-avatar" aria-hidden="true">{author[0].toUpperCase()}</span>
+            <span className="article-byline-text">
+              <span className="article-author-name">{author}</span>
+              <span className="article-author-date">
+                {date && <time dateTime={publishedAt}>{date}</time>}
+                {date && <span aria-hidden="true"> · </span>}
+                {minutes} min read
+              </span>
+            </span>
+            {notebook && (
+              <a className="article-notebook" href={notebookUrl} target="_blank" rel="noopener noreferrer">
+                {notebook} <span aria-hidden="true">↗</span>
+              </a>
+            )}
           </div>
+        </header>
+
+        {mainImage && (
+          <figure className="article-cover">
+            <img src={urlFor(mainImage).auto('format').fit('max').width(1400).url()} alt="" />
+          </figure>
         )}
 
-        {/* Title */}
-        <h1 className="article-title">{title}</h1>
+        {/* Article body, with a section rail that tracks the headings. */}
+        <ScrollIndex>
+          <div className="article-body">
+            {body ? (
+              <PortableText value={body} components={components} />
+            ) : (
+              <p className="article-p">This mind is empty. Ask the author to add some content!</p>
+            )}
+          </div>
+        </ScrollIndex>
 
-        {/* Substack-style author block with Colab badge */}
-        <div className="article-author-block" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div className="article-author-avatar">
-              {(authorName || 'B')[0].toUpperCase()}
-            </div>
-            <div className="article-author-info">
-              <span className="article-author-name">{authorName || 'Binary Minds'}</span>
-              <span className="article-author-date">{date}</span>
-            </div>
+        {/* An ending, so finishing the piece leads somewhere. */}
+        <footer className="article-end">
+          <p className="article-end-mark" aria-hidden="true">· · ·</p>
+
+          {topics.length > 0 && (
+            <ul className="article-end-topics" aria-label="Topics">
+              {topics.map(topic => <li key={topic}>{topic}</li>)}
+            </ul>
+          )}
+
+          <div className="article-end-author">
+            <span className="article-author-avatar" aria-hidden="true">{author[0].toUpperCase()}</span>
+            <span>
+              <span className="article-end-label">Written by</span>
+              <span className="article-author-name">{author}</span>
+            </span>
           </div>
 
-          {/* Notebook badge if exists */}
-          {notebookUrl && badgeConfig && (
-            <div>
-              <a 
-                href={notebookUrl} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                style={badgeConfig.type === 'image' ? {
-                  display: 'inline-block',
-                  transition: 'transform 0.2s ease',
-                } : {
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  padding: '0.6rem 1.2rem',
-                  background: 'rgba(56, 189, 248, 0.1)',
-                  border: '1px solid rgba(56, 189, 248, 0.3)',
-                  borderRadius: '8px',
-                  color: '#38bdf8',
-                  fontWeight: '600',
-                  fontSize: '0.9rem',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s ease',
-                }}
-                onMouseOver={(e) => badgeConfig.type === 'image' ? e.currentTarget.style.transform = 'scale(1.05)' : e.currentTarget.style.background = 'rgba(56, 189, 248, 0.2)'}
-                onMouseOut={(e) => badgeConfig.type === 'image' ? e.currentTarget.style.transform = 'scale(1)' : e.currentTarget.style.background = 'rgba(56, 189, 248, 0.1)'}
-              >
-                {badgeConfig.type === 'image' ? (
-                  <img 
-                    src={badgeConfig.src} 
-                    alt={badgeConfig.alt} 
-                    style={{ height: '32px', display: 'block' }}
-                  />
-                ) : (
-                  <>
-                    Open Notebook
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </>
-                )}
-              </a>
-            </div>
+          {related.length > 0 && (
+            <section className="article-next" aria-labelledby="article-next-title">
+              <h2 id="article-next-title" className="article-next-heading">Keep reading</h2>
+              <div className="article-next-list">
+                {related.map(next => {
+                  const nextTopics = Array.isArray(next.categories) ? next.categories.filter(Boolean).slice(0, 2) : []
+                  return (
+                    <Link key={next._id || next.slug?.current} to={`/minds/${next.slug?.current}`} className="article-next-card">
+                      {nextTopics.length > 0 && <span className="article-next-topics">{nextTopics.join(' · ')}</span>}
+                      <span className="article-next-title">{next.title}</span>
+                      {next.excerpt && <span className="article-next-excerpt">{next.excerpt}</span>}
+                      <span className="article-next-cue">Read <span aria-hidden="true">→</span></span>
+                    </Link>
+                  )
+                })}
+              </div>
+            </section>
           )}
-        </div>
 
-        {/* Separator line before body */}
-        <hr className="article-separator" />
-
-        {/* Article body */}
-        <div className="article-body">
-          {body ? (
-            <PortableText value={body} components={components} />
-          ) : (
-            <p className="article-p">This mind is empty. Ask the author to add some content!</p>
-          )}
-        </div>
+          <Link to="/minds" className="article-back-all"><span aria-hidden="true">←</span> All minds</Link>
+        </footer>
       </div>
-    </motion.div>
+    </motion.article>
   )
 }

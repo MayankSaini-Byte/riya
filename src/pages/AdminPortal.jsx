@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { safeExternalUrl } from '../lib/buildInPublic'
 import DocumentForm from './admin/DocumentForm'
+import SitePages from './admin/SitePages'
 import {
   Chips, Combo, Confirm, Counter, Empty, Field, ImageField, OptionCards, PasswordInput, Pill, PublishRail, Search,
   Segmented, StatusDot, TextArea, TextInput, Toasts,
@@ -41,6 +42,14 @@ function canPublish(role, type) {
     || (role === 'content_editor' && type === 'mind')
 }
 
+// Read a document's stage the way the public site does: no status means it is
+// published, and a Sanity Studio draft (an id starting "drafts.") is never
+// public whatever its status says. Without this, live articles showed here as
+// "Draft / Hidden".
+function effectiveStage(doc) {
+  if (String(doc?._id || '').startsWith('drafts.')) return 'draft'
+  return doc?.publicationStatus || 'published'
+}
 function stageTone(value) { return PUBLICATION_STAGES.find(stage => stage.value === value)?.tone || 'off' }
 function stageLabel(value) { return PUBLICATION_STAGES.find(stage => stage.value === value)?.label || 'Draft' }
 
@@ -620,6 +629,7 @@ export default function AdminPortal() {
     { label: 'Content', items: CONTENT_TYPES.map(type => ({ key: type, label: FORMS[type].plural, count: counts[type], show: canView(user.role, type) })) },
     { label: 'Community', items: [{ key: 'build-in-public', label: 'Build in Public', badge: requestCounts.pending, show: user.role === 'super_admin' }] },
     { label: 'Admin', items: [
+      { key: 'pages', label: 'Site pages', show: user.role === 'super_admin' },
       { key: 'accounts', label: 'Access', show: user.role === 'super_admin' },
       { key: 'audit', label: 'Activity log', show: user.role === 'super_admin' },
     ] },
@@ -627,6 +637,7 @@ export default function AdminPortal() {
 
   const title = view === 'dashboard' ? 'Dashboard'
     : view === 'build-in-public' ? 'Build in Public'
+      : view === 'pages' ? 'Site pages'
       : view === 'accounts' ? 'Access'
         : view === 'audit' ? 'Activity log'
           : form?.plural
@@ -686,6 +697,9 @@ export default function AdminPortal() {
         </header>
         <div className="ks-main-inner">
 
+          {/* ---------------- Site pages ---------------- */}
+          {view === 'pages' && user.role === 'super_admin' && <SitePages request={request} say={say} />}
+
           {/* ---------------- Dashboard ---------------- */}
           {view === 'dashboard' && (
             <>
@@ -731,6 +745,9 @@ export default function AdminPortal() {
                 <section className="ks-dash-group">
                   <p className="ks-dash-label">Admin</p>
                   <div className="ks-dash-grid">
+                    <div className="ks-card" role="button" tabIndex={0} onClick={() => setView('pages')} onKeyDown={e => { if (e.key === 'Enter') setView('pages') }}>
+                      <span className="ks-card-main"><span className="ks-card-title">Site pages</span><span className="ks-card-meta">Show or hide sections</span></span>
+                    </div>
                     <div className="ks-card" role="button" tabIndex={0} onClick={() => setView('accounts')} onKeyDown={e => { if (e.key === 'Enter') setView('accounts') }}>
                       <span className="ks-card-main"><span className="ks-card-title">Access</span><span className="ks-card-meta">People who can sign in</span></span>
                     </div>
@@ -773,9 +790,9 @@ export default function AdminPortal() {
                         {visibleDocuments.map(doc => (
                           <tr key={doc._id} onClick={() => openDocument(doc)}>
                             <td className="ks-cell-title">{doc.title || 'Untitled'}</td>
-                            <td><Pill tone={stageTone(doc.publicationStatus)}>{stageLabel(doc.publicationStatus)}</Pill></td>
+                            <td><Pill tone={stageTone(effectiveStage(doc))}>{stageLabel(effectiveStage(doc))}</Pill></td>
                             <td className="ks-cell-slug">{doc.slug?.current || doc._id}</td>
-                            <td><span className="ks-live"><StatusDot tone={doc.publicationStatus === 'published' ? 'go' : 'off'} />{doc.publicationStatus === 'published' ? 'Live' : 'Hidden'}</span></td>
+                            <td><span className="ks-live"><StatusDot tone={effectiveStage(doc) === 'published' ? 'go' : 'off'} />{effectiveStage(doc) === 'published' ? 'Live' : 'Hidden'}</span></td>
                           </tr>
                         ))}
                       </tbody>
@@ -811,7 +828,7 @@ export default function AdminPortal() {
               <div className="ks-stage-row">
                 <span>Visibility</span>
                 <PublishRail
-                  value={draft.publicationStatus || 'draft'}
+                  value={effectiveStage(draft)}
                   stages={PUBLICATION_STAGES}
                   readOnly={readOnly}
                   locked={canPublish(user.role, view) ? [] : ['published']}
@@ -911,8 +928,8 @@ export default function AdminPortal() {
                       <Field label="Repository" htmlFor="bip-repo" wide hint="Full https:// link to the code.">
                         <TextInput id="bip-repo" type="url" value={projectDraft.repositoryUrl} placeholder="https://github.com/organization/project" onChange={event => setProjectDraft({ ...projectDraft, repositoryUrl: event.target.value })} />
                       </Field>
-                      <Field label="Cover image" htmlFor="bip-image" wide hint="Uploaded to Sanity. Shown on the project card and page.">
-                        <ImageField id="bip-image" mode="url" value={projectDraft.imageUrl} onUpload={uploadImage} onChange={next => setProjectDraft({ ...projectDraft, imageUrl: next })} />
+                      <Field label="Cover image" htmlFor="bip-image" wide hint="Uploaded to Sanity. Shown on the project card and page. Use a square (1:1) or portrait (4:5) image.">
+                        <ImageField id="bip-image" mode="url" aspect="4 / 5" ratios={[[1, 1], [4, 5]]} value={projectDraft.imageUrl} onUpload={uploadImage} onChange={next => setProjectDraft({ ...projectDraft, imageUrl: next })} />
                       </Field>
                       <Field label="Owner photo" htmlFor="bip-avatar" hint="Optional. A square photo works best.">
                         <ImageField id="bip-avatar" mode="url" aspect="1 / 1" value={projectDraft.authorAvatarUrl} onUpload={uploadImage} onChange={next => setProjectDraft({ ...projectDraft, authorAvatarUrl: next })} />
@@ -1038,8 +1055,8 @@ export default function AdminPortal() {
                   <Field label="Email or username" required htmlFor="acc-name" wide>
                     <TextInput id="acc-name" autoComplete="off" value={newAccount.username} required onChange={event => setNewAccount({ ...newAccount, username: event.target.value })} />
                   </Field>
-                  <Field label="Initial password" required htmlFor="acc-pass" wide hint="At least 14 characters. Share it with them securely.">
-                    <PasswordInput id="acc-pass" autoComplete="new-password" minLength={14} value={newAccount.password} required onChange={event => setNewAccount({ ...newAccount, password: event.target.value })} />
+                  <Field label="Initial passphrase" required htmlFor="acc-pass" wide hint="Use a memorable passphrase of a few words (11+ characters). Share it with them securely.">
+                    <PasswordInput id="acc-pass" autoComplete="new-password" minLength={11} value={newAccount.password} required onChange={event => setNewAccount({ ...newAccount, password: event.target.value })} />
                   </Field>
                   <div className="afield afield-wide">
                     <span className="afield-label">What they can do</span>

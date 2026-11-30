@@ -1,0 +1,67 @@
+/* =============================================================================
+   Hexagon background — a honeycomb that fills its container.
+
+   The grid itself ignores the pointer so it never steals a click from the page
+   above it; each cell takes hover back on its own, so a cell only lights up
+   where nothing is sitting on top of it.
+   ============================================================================= */
+
+.hexbg {
+  position: relative;
+  overflow: hidden;
+}
+
+.hexbg-grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.hexbg-row {
+  display: flex;
+  flex-shrink: 0;
+  height: var(--hexbg-height);
+  /* Negative, so each row rides up into the points of the one above it. */
+  margin-bottom: calc(var(--hexbg-row-step) - var(--hexbg-height));
+}
+
+/* Every other row steps half a hexagon to the left, which is what makes the
+   rows interlock instead of stacking into columns. */
+.hexbg-row:nth-child(even) {
+  margin-left: calc((var(--hexbg-size) + var(--hexbg-margin)) / -2);
+}
+
+.hexbg-cell {
+  flex: 0 0 auto;
+  width: var(--hexbg-size);
+  height: var(--hexbg-height);
+  margin-right: var(--hexbg-margin);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background-color: var(--hexbg-cell, rgba(255, 255, 255, 0.028));
+  pointer-events: auto;
+  /* The trail: a cell that has just been left fades back over a second. */
+  transition: background-color 1s ease;
+}
+
+/* Hover-capable devices only, so a tap never leaves a cell stuck alight. */
+@media (hover: hover) {
+  .hexbg-cell:hover {
+    background-color: var(--hexbg-cell-hover, rgba(56, 189, 248, 0.42));
+    /* Lights up at once; only the way back out is animated. */
+    transition: background-color 0s;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   Site-wide layer: one fixed honeycomb behind every page.
+   -------------------------------------------------------------------------- */
+
+.site-hexbg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  --hexbg-cell: rgba(255, 255, 255, 0.022);
+  --hexbg-cell-hover: rgba(56, 189, 248, 0.38);
+}

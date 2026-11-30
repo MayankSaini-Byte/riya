@@ -1,0 +1,1786 @@
+{
+  "_createdAt": "2026-06-27T08:47:30Z",
+  "_id": "b1f72b84-1aad-4e63-ab3a-bdd4140f197a",
+  "_rev": "KkSEXIaxE1f4Hpca3X9GcK",
+  "_system": {
+    "base": {
+      "id": "b1f72b84-1aad-4e63-ab3a-bdd4140f197a",
+      "rev": "vWF5OlOkWl3VuxxFKuWIws"
+    }
+  },
+  "_type": "mind",
+  "_updatedAt": "2026-07-01T04:38:17Z",
+  "author": {
+    "_ref": "ff75f7ec-e81b-470f-86b3-57db6f64d953",
+    "_type": "reference"
+  },
+  "body": [
+    {
+      "_key": "e3b223097c51",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "2a7984456523",
+          "_type": "span",
+          "marks": [],
+          "text": "What is NumPy?"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "9ce6b73c1f27",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "79404a477cf1",
+          "_type": "span",
+          "marks": [],
+          "text": "NumPy (Numerical Python) is a core Python library for "
+        },
+        {
+          "_key": "c0ffb784d949",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "fast numerical computing"
+        },
+        {
+          "_key": "314dc3c23c4b",
+          "_type": "span",
+          "marks": [],
+          "text": ". It provides an efficient "
+        },
+        {
+          "_key": "30364173ec40",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "N‑dimensional array"
+        },
+        {
+          "_key": "137203047edb",
+          "_type": "span",
+          "marks": [],
+          "text": " object ("
+        },
+        {
+          "_key": "fe65383beff5",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "ndarray"
+        },
+        {
+          "_key": "76f240ce0235",
+          "_type": "span",
+          "marks": [],
+          "text": ") plus many mathematical tools used in data science, ML, engineering, and research."
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "f4bfdc1f9307",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "c689f99a3174",
+          "_type": "span",
+          "marks": [],
+          "text": "1) Why use NumPy instead of Python lists?"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "e52b36a1aa2b",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "200d9f486a3b",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "N‑dimensional arrays"
+        },
+        {
+          "_key": "ea8bbe3fd9cb",
+          "_type": "span",
+          "marks": [],
+          "text": " (1D, 2D, 3D, …)"
+        }
+      ],
+      "level": 1,
+      "listItem": "bullet",
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "3f0435250253",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "730a127e8a7e",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "High performance"
+        },
+        {
+          "_key": "b03ff69692f7",
+          "_type": "span",
+          "marks": [],
+          "text": " (vectorized operations implemented in C)"
+        }
+      ],
+      "level": 1,
+      "listItem": "bullet",
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "9f5e9e85b71f",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "477336fbcc6c",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "Broadcasting"
+        },
+        {
+          "_key": "d9676dcb5421",
+          "_type": "span",
+          "marks": [],
+          "text": " (operate on arrays with different shapes)"
+        }
+      ],
+      "level": 1,
+      "listItem": "bullet",
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "7c2e87e7940f",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "60d513160a60",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "Vectorization"
+        },
+        {
+          "_key": "588083b951ee",
+          "_type": "span",
+          "marks": [],
+          "text": " (avoid slow Python loops)"
+        }
+      ],
+      "level": 1,
+      "listItem": "bullet",
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "b7f4b9affe7e",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "8cf5143621d5",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "Linear algebra"
+        },
+        {
+          "_key": "981aa27ba7cb",
+          "_type": "span",
+          "marks": [],
+          "text": " utilities"
+        }
+      ],
+      "level": 1,
+      "listItem": "bullet",
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "1f595f667363",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "40e45b11ab57",
+          "_type": "span",
+          "marks": [],
+          "text": "2) Setup"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "5222afbccd57",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "f5ea99936509",
+          "_type": "span",
+          "marks": [],
+          "text": "Installation"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "25f60c87a212",
+      "_type": "code",
+      "code": "pip install numpy \n",
+      "language": "batchfile"
+    },
+    {
+      "_key": "a1118021c26b",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "2e549c8166e8",
+          "_type": "span",
+          "marks": [],
+          "text": "Import (always do this first)"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "5b41b4ae2b0e",
+      "_type": "code",
+      "code": "import numpy as np",
+      "language": "python"
+    },
+    {
+      "_key": "51eb8b37e712",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "3e25abd6d3ea",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "ff31bb2c9291",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "bbdfb214b679",
+          "_type": "span",
+          "marks": [],
+          "text": "3) Creating NumPy arrays"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "3fdf5a79966e",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "1146cfe17f7a",
+          "_type": "span",
+          "marks": [],
+          "text": "A) From a Python list ("
+        },
+        {
+          "_key": "f2f2caa3a955",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "np.array"
+        },
+        {
+          "_key": "1ccddc2a13ed",
+          "_type": "span",
+          "marks": [],
+          "text": ")"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "5837d9eb5c2a",
+      "_type": "code",
+      "code": "A = [1, 2, 3]\narr = np.array(A)\n\nprint(arr)         # [1 2 3]\nprint(type(arr))   # <class 'numpy.ndarray'>",
+      "language": "python"
+    },
+    {
+      "_key": "f651ca215137",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "e6aefd46e01a",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "f0fc94cd59e5",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "8b82db24a627",
+          "_type": "span",
+          "marks": [],
+          "text": "B) Using built-in creators ("
+        },
+        {
+          "_key": "1e1fdb38612d",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "zeros"
+        },
+        {
+          "_key": "5e93bdfff4f8",
+          "_type": "span",
+          "marks": [],
+          "text": ", "
+        },
+        {
+          "_key": "8ffb263c1951",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "ones"
+        },
+        {
+          "_key": "31a0f3ca795c",
+          "_type": "span",
+          "marks": [],
+          "text": ", "
+        },
+        {
+          "_key": "079d3bcc98f1",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "arange"
+        },
+        {
+          "_key": "d7f13908f3a1",
+          "_type": "span",
+          "marks": [],
+          "text": ")"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "5d6cd6a4d3eb",
+      "_type": "code",
+      "code": "m, n = 2, 3\n\na0 = np.zeros((m, n))     # matrix of zeros\na1 = np.ones((m, n))      # matrix of ones\nar = np.arange(0, 10, 2)  # 0,2,4,6,8  (stop is excluded)\n\nprint(a0)\nprint(a1)\nprint(ar)",
+      "language": "python"
+    },
+    {
+      "_key": "2177f2c47499",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "2ab91c20823d",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "517c30716455",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "3ed44da46e09",
+          "_type": "span",
+          "marks": [],
+          "text": ""
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "4aa8f605079c",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "bd31c34307ad",
+          "_type": "span",
+          "marks": [],
+          "text": "Tip: "
+        },
+        {
+          "_key": "22894221a639",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "np.arange(start, stop, step)"
+        },
+        {
+          "_key": "7374ae0bc971",
+          "_type": "span",
+          "marks": [],
+          "text": " is like Python "
+        },
+        {
+          "_key": "f261128a2847",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "range"
+        },
+        {
+          "_key": "f7ed7bf1ad8d",
+          "_type": "span",
+          "marks": [],
+          "text": ", but returns a NumPy array."
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "55125f0732ca",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "ab32548cfd60",
+          "_type": "span",
+          "marks": [],
+          "text": ""
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "da33e641fa50",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "0bf97cbcf2c2",
+          "_type": "span",
+          "marks": [],
+          "text": "4) Indexing, slicing, and selecting data"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "0f35e09bdde6",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "cce85a2f6c26",
+          "_type": "span",
+          "marks": [],
+          "text": "A) Indexing (1D)"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "3742dfbdb233",
+      "_type": "code",
+      "code": "a1 = np.array([10, 20, 30, 40, 50])\n\nprint(a1[2])   # 30\nprint(a1[-1])  # 50",
+      "language": "python"
+    },
+    {
+      "_key": "570f817ccd32",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "d3424f5b38c7",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "4435092b4fa5",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "73992032c79c",
+          "_type": "span",
+          "marks": [],
+          "text": "B) Indexing (2D)"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "049ae41c5eca",
+      "_type": "code",
+      "code": "a2 = np.array([[1, 2, 3],\n               [4, 5, 6],\n               [7, 8, 9]])\n\nprint(a2[1, 0])  # 4  (row 1, col 0)\nprint(a2[2, 2])  # 9\n",
+      "language": "python"
+    },
+    {
+      "_key": "9b0a8013678f",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "fb1ef32def61",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "02a0c0ec4d1d",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "b252084bc58b",
+          "_type": "span",
+          "marks": [],
+          "text": "C) Slicing"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "4a96d1b23046",
+      "_type": "code",
+      "code": "a = np.array([[1, 2, 3],\n              [4, 5, 6]])\n\nprint(a[1:2])   # row slice\nprint(a[:, 1])  # all rows, column 1 -> [2 5]",
+      "language": "python"
+    },
+    {
+      "_key": "90b6e33fc69c",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "d1abb1cbb888",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "fd018a1b39e3",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "70f33b4ecbb6",
+          "_type": "span",
+          "marks": [],
+          "text": "D) Advanced indexing"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "3e27cfa7b971",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "bc5fed150197",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "Fancy (integer) indexing"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "bef3a0a3cdc6",
+      "_type": "code",
+      "code": "a = np.array([10, 20, 30, 40, 50, 60])\nidx = np.array([1, 3, 5])\n\nprint(a[idx])  # [20 40 60]",
+      "language": "python"
+    },
+    {
+      "_key": "fef6f857f227",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "718d81ca90db",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "922961978548",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "e9a4cc7d6e99",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "Boolean indexing"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "13ce3f8c636d",
+      "_type": "code",
+      "code": "a = np.array([10, 20, 30, 40, 50, 60])\ncond = a > 30\n\nprint(cond)     # [False False False  True  True  True]\nprint(a[cond])  # [40 50 60]",
+      "language": "python"
+    },
+    {
+      "_key": "0ad66144843b",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "3c9710ce15fb",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "3455225a3512",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "11dcb26a7e00",
+          "_type": "span",
+          "marks": [],
+          "text": "5) Operations on arrays"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "dab67e9cadb0",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "141b0aa1167c",
+          "_type": "span",
+          "marks": [],
+          "text": "A) Unary operations (one array)"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "6a9937738f66",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "87ec7b7244db",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "7109a94ec2a0",
+      "_type": "code",
+      "code": "a = np.array([-3, -1, 0, 1, 3])\nprint(np.absolute(a))  # [3 1 0 1 3]",
+      "language": "python"
+    },
+    {
+      "_key": "2e6ef9bd2fc3",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "cd759b6241b3",
+          "_type": "span",
+          "marks": [],
+          "text": "B) Binary operations (two arrays)"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "e7a548aa36a1",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "17c5cafa05b4",
+          "_type": "span",
+          "marks": [],
+          "text": "NumPy applies arithmetic "
+        },
+        {
+          "_key": "30cee85f2399",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "element‑wise"
+        },
+        {
+          "_key": "a6bd0a6b7506",
+          "_type": "span",
+          "marks": [],
+          "text": "."
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "e9eedf2fcb12",
+      "_type": "code",
+      "code": "a1 = np.array([1, 2, 3])\na2 = np.array([4, 5, 6])\n\nprint(a1 + a2)        # [5 7 9]\nprint(np.add(a1, a2)) # [5 7 9]",
+      "language": "python"
+    },
+    {
+      "_key": "b709b64d853a",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "fdaa8c06742a",
+          "_type": "span",
+          "marks": [],
+          "text": "6) Broadcasting"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "3ea0fb2b5a74",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "7ed1aa50252b",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "Broadcasting"
+        },
+        {
+          "_key": "5a27e69b8464",
+          "_type": "span",
+          "marks": [],
+          "text": " lets NumPy perform element‑wise operations on arrays with "
+        },
+        {
+          "_key": "2f85d7b99bfd",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "different shapes"
+        },
+        {
+          "_key": "63049a2ab52c",
+          "_type": "span",
+          "marks": [],
+          "text": " by "
+        },
+        {
+          "_key": "d94c0ecb5a37",
+          "_type": "span",
+          "marks": [
+            "em"
+          ],
+          "text": "virtually"
+        },
+        {
+          "_key": "4fe94c8b34d7",
+          "_type": "span",
+          "marks": [],
+          "text": " expanding one of them (without copying data)."
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "d91c17e1935f",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "4fe94c8b34d7",
+          "_type": "span",
+          "marks": [],
+          "text": "A) Adding a vector to each row of a matrix\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "22ed34ee750c",
+      "_type": "code",
+      "code": "A = np.array([[1, 2, 3],\n              [4, 5, 6]])\n\nb = np.array([10, 20, 30])  # shape (3,)\n\nprint(A + b)\n# [[11 22 33]\n#  [14 25 36]]",
+      "language": "python"
+    },
+    {
+      "_key": "5dd179891ba7",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "b51b3efbea59",
+          "_type": "span",
+          "marks": [],
+          "text": "Rule of thumb: dimensions are compared from the "
+        },
+        {
+          "_key": "bdb681515993",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "right"
+        },
+        {
+          "_key": "1447af391790",
+          "_type": "span",
+          "marks": [],
+          "text": ". A dimension is compatible if it is equal, or one of them is 1"
+        }
+      ],
+      "markDefs": [],
+      "style": "blockquote"
+    },
+    {
+      "_key": "ae3730f16adc",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "d037de9b7ae8",
+          "_type": "span",
+          "marks": [],
+          "text": "B) Creating a grid with column/row vectors (reshape / newaxis)"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "951aff36ee6c",
+      "_type": "code",
+      "code": "col = np.array([1, 2, 3]).reshape(3, 1)   # shape (3, 1)\nrow = np.array([10, 20, 30]).reshape(1, 3) # shape (1, 3)\n\nprint(col + row)\n# [[11 21 31]\n#  [12 22 32]\n#  [13 23 33]]\n\n# same idea using newaxis\ncol2 = np.array([1, 2, 3])[:, np.newaxis]\nrow2 = np.array([10, 20, 30])[np.newaxis, :]\nprint(col2 + row2)",
+      "language": "python"
+    },
+    {
+      "_key": "9b848d166ae6",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "43366959368f",
+          "_type": "span",
+          "marks": [],
+          "text": ""
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "9ac2956a127d",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "752947dbf941",
+          "_type": "span",
+          "marks": [],
+          "text": ""
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "c390c1447979",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "04571796da78",
+          "_type": "span",
+          "marks": [],
+          "text": "7) Common mathematical functions"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "15cf923abcb5",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "d8206f6580bc",
+          "_type": "span",
+          "marks": [],
+          "text": "These functions run element‑wise on arrays."
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "882599c3afe5",
+      "_type": "code",
+      "code": "a = np.array([0, np.pi/2, np.pi])\nprint(np.sin(a))  # [0. 1. 0.]\n\nb = np.array([0, 1, 2, 3])\nprint(np.exp(b))   # e^b\nprint(np.sqrt(b))  # square root",
+      "language": "python"
+    },
+    {
+      "_key": "6e490c11d3a0",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "02cba174efa1",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "3be84de42386",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "11616f945856",
+          "_type": "span",
+          "marks": [],
+          "text": "8) Sorting"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "ba0537ea4b54",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "0ad165426757",
+          "_type": "span",
+          "marks": [],
+          "text": "A) Normal arrays"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "01d5aa4173b6",
+      "_type": "code",
+      "code": "x = np.array([3, 1, 2])\nprint(np.sort(x))  # [1 2 3]",
+      "language": "python"
+    },
+    {
+      "_key": "cc44576e153b",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "4b60a86d1223",
+          "_type": "span",
+          "marks": [],
+          "text": "B) Structured arrays (sort by fields)"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "a88a0eb271db",
+      "_type": "code",
+      "code": "dtype = [('name', 'U10'), ('year', int), ('cgpa', float)]\n\nvals = [('Mayank', 2008, 6.5),\n        ('Vinay',  2005, 8.9),\n        ('Kshitij', 2000, 9.8)]\n\na = np.array(vals, dtype=dtype)\n\nprint(np.sort(a, order='name'))\nprint(np.sort(a, order=['year', 'cgpa']))",
+      "language": "python"
+    },
+    {
+      "_key": "a671cb50eed8",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "28fccda7aa7c",
+          "_type": "span",
+          "marks": [
+            "strong",
+            "code"
+          ],
+          "text": "'S10'"
+        },
+        {
+          "_key": "8e2ec0031d8c",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": " (Bytes string)"
+        },
+        {
+          "_key": "dc7c33573355",
+          "_type": "span",
+          "marks": [],
+          "text": ": Stores text as ASCII/bytes. Each character takes "
+        },
+        {
+          "_key": "b86e218ca7f5",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "1 byte"
+        },
+        {
+          "_key": "8b5d4d19737a",
+          "_type": "span",
+          "marks": [],
+          "text": ". Max length is 10 bytes.                                                                                       "
+        },
+        {
+          "_key": "14a239a617df",
+          "_type": "span",
+          "marks": [
+            "strong",
+            "code"
+          ],
+          "text": "'U10'"
+        },
+        {
+          "_key": "9755c1350ce6",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": " (Unicode string)"
+        },
+        {
+          "_key": "3aacaf0f3f81",
+          "_type": "span",
+          "marks": [],
+          "text": ": Stores text as true Unicode. Each character takes "
+        },
+        {
+          "_key": "19b38fa5ee5d",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "4 bytes"
+        },
+        {
+          "_key": "fb5615824a07",
+          "_type": "span",
+          "marks": [],
+          "text": ". Max length is 10 characters."
+        }
+      ],
+      "markDefs": [],
+      "style": "blockquote"
+    },
+    {
+      "_key": "f4c84a9486a5",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "5cdac1beea46",
+          "_type": "span",
+          "marks": [],
+          "text": "9) Handling missing values (NaN) and infinity"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "41032dfde855",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "b043baf57bb4",
+          "_type": "span",
+          "marks": [],
+          "text": "A) NaN basics ("
+        },
+        {
+          "_key": "e2a4be26814f",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "np.isnan"
+        },
+        {
+          "_key": "9b18b6320690",
+          "_type": "span",
+          "marks": [],
+          "text": ", "
+        },
+        {
+          "_key": "e20a52e4f680",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "np.nan_to_num"
+        },
+        {
+          "_key": "9aab907fda64",
+          "_type": "span",
+          "marks": [],
+          "text": ")"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "18d1b5dae8a9",
+      "_type": "code",
+      "code": "arr = np.array([1, 2, np.nan, 4, np.nan, 6])\n\nprint(np.isnan(arr))  # True where value is NaN\nprint(np.isfinite(arr))  # False for NaN and ±inf\n\n# Replace NaN with a value (default is 0.0)\nprint(np.nan_to_num(arr, nan=12))",
+      "language": "python"
+    },
+    {
+      "_key": "c675f2de275c",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "eab9f39113c6",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "aaa67487621f",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "4c99443c82a7",
+          "_type": "span",
+          "marks": [],
+          "text": "Important: "
+        },
+        {
+          "_key": "14438dd88f8c",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "np.nan != np.nan"
+        },
+        {
+          "_key": "b7ecc9b855e6",
+          "_type": "span",
+          "marks": [],
+          "text": " (NaN is never equal to itself). Use "
+        },
+        {
+          "_key": "43d28120d515",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "np.isnan(...)"
+        },
+        {
+          "_key": "24f3cb3122eb",
+          "_type": "span",
+          "marks": [],
+          "text": " instead of "
+        },
+        {
+          "_key": "800af12568e9",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "arr[i] == np.nan"
+        },
+        {
+          "_key": "022c0c699d54",
+          "_type": "span",
+          "marks": [],
+          "text": "."
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "967ff7806e90",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "4ec9a807635b",
+          "_type": "span",
+          "marks": [],
+          "text": ""
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "f97777a54874",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "b9ddb4e6236c",
+          "_type": "span",
+          "marks": [],
+          "text": "B) Infinity ("
+        },
+        {
+          "_key": "87b8d213cecf",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "np.isinf"
+        },
+        {
+          "_key": "5c38758eeb9c",
+          "_type": "span",
+          "marks": [],
+          "text": ", "
+        },
+        {
+          "_key": "975663a54953",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "np.nan_to_num"
+        },
+        {
+          "_key": "bde32473c565",
+          "_type": "span",
+          "marks": [],
+          "text": ")"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "77d1895a4536",
+      "_type": "code",
+      "code": "arr = np.array([1, 2, np.inf, 4, -np.inf, 6])\n\nprint(np.isinf(arr))\nprint(np.nan_to_num(arr, posinf=100, neginf=-100).astype(int))",
+      "language": "python"
+    },
+    {
+      "_key": "2f5edf2cb962",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "ddeb717a15db",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "56fb60c7153f",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "db0e9caf1a9c",
+          "_type": "span",
+          "marks": [],
+          "text": "10) Reshaping arrays"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "05eec99b6003",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "cb917c4ddd35",
+          "_type": "span",
+          "marks": [],
+          "text": "A) Reshape (same data, new shape)"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "9c221afd2c52",
+      "_type": "code",
+      "code": "arr = np.array([1, 2, 3, 4, 5, 6])\nr_arr = arr.reshape(3, 2)\nprint(r_arr)",
+      "language": "python"
+    },
+    {
+      "_key": "ba51d5b05700",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "dd656f034450",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "24868e408d40",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "e658087f2aa9",
+          "_type": "span",
+          "marks": [],
+          "text": "B) Flatten (2D -> 1D)"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "e26ece3cd1ad",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "c8b47906de25",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "ravel()"
+        },
+        {
+          "_key": "3f01fc2b7069",
+          "_type": "span",
+          "marks": [],
+          "text": " returns a "
+        },
+        {
+          "_key": "3f7ce9896cda",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "view"
+        },
+        {
+          "_key": "e83f169b4fb9",
+          "_type": "span",
+          "marks": [],
+          "text": " (may affect original)"
+        }
+      ],
+      "level": 1,
+      "listItem": "bullet",
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "8491687201f2",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "78800fb828e2",
+          "_type": "span",
+          "marks": [
+            "code"
+          ],
+          "text": "flatten()"
+        },
+        {
+          "_key": "d6bab1969e08",
+          "_type": "span",
+          "marks": [],
+          "text": " returns a "
+        },
+        {
+          "_key": "fc91b85e060c",
+          "_type": "span",
+          "marks": [
+            "strong"
+          ],
+          "text": "copy"
+        }
+      ],
+      "level": 1,
+      "listItem": "bullet",
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "ca9cd6137a80",
+      "_type": "code",
+      "code": "arr_2d = np.array([[1, 2, 3],\n                   [4, 5, 6]])\n\nprint(arr_2d.ravel())\nprint(arr_2d.flatten())",
+      "language": "python"
+    },
+    {
+      "_key": "cc3473d3d07c",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "20cec3801f28",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "d840ecb0cdd7",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "2b67e86f107b",
+          "_type": "span",
+          "marks": [],
+          "text": "11) Array modification (insert/append/delete/stack/split)"
+        }
+      ],
+      "markDefs": [],
+      "style": "h2"
+    },
+    {
+      "_key": "1f55d1f0be51",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "daa5d4d1d3d6",
+          "_type": "span",
+          "marks": [],
+          "text": "Insert"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "060343f74678",
+      "_type": "code",
+      "code": "arr = np.array([1, 2, 3, 4, 5, 6])\nnew_arr = np.insert(arr, 2, 33)\nprint(new_arr)",
+      "language": "python"
+    },
+    {
+      "_key": "d54e7b42c103",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "cd1acfec33ad",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "71843e597336",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "5286311d60df",
+          "_type": "span",
+          "marks": [],
+          "text": "Append"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "e824e4976425",
+      "_type": "code",
+      "code": "arr = np.array([1, 2, 3])\nprint(np.append(arr, [4, 5]))",
+      "language": "python"
+    },
+    {
+      "_key": "a1e06bd43b81",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "5adc981b0271",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "4f54f356d269",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "0b4e2cb302cc",
+          "_type": "span",
+          "marks": [],
+          "text": "Concatenate"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "7b50b98ac7a2",
+      "_type": "code",
+      "code": "arr1 = np.array([1, 2, 3])\narr2 = np.array([4, 5, 6])\n\nprint(np.concatenate((arr1, arr2)))",
+      "language": "python"
+    },
+    {
+      "_key": "d39246eac4d6",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "1771a38a3b75",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "9e5a53b2d4f7",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "cb25f5cbbf76",
+          "_type": "span",
+          "marks": [],
+          "text": "Delete"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "a9ba0be03384",
+      "_type": "code",
+      "code": "arr = np.array([1, 2, 3, 4, 5, 6])\nprint(np.delete(arr, 3))  # removes index 3",
+      "language": "python"
+    },
+    {
+      "_key": "3a419889f39c",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "d54f78dedc52",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "3931f91f1958",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "cc4aac51cbe1",
+          "_type": "span",
+          "marks": [],
+          "text": "Stack (combine arrays)"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "8b6c01674fc3",
+      "_type": "code",
+      "code": "a = np.array([[1, 2],\n              [3, 4]])\nb = np.array([[5, 6],\n              [7, 8]])\n\nprint(np.vstack((a, b)))\nprint(np.hstack((a, b)))",
+      "language": "python"
+    },
+    {
+      "_key": "2a3631226fd8",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "4543d5b75ff0",
+          "_type": "span",
+          "marks": [],
+          "text": "\n"
+        }
+      ],
+      "markDefs": [],
+      "style": "normal"
+    },
+    {
+      "_key": "3faf87c25a63",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "e877062a7ca6",
+          "_type": "span",
+          "marks": [],
+          "text": "Split"
+        }
+      ],
+      "markDefs": [],
+      "style": "h3"
+    },
+    {
+      "_key": "9f451db055e8",
+      "_type": "code",
+      "code": "arr = np.array([1, 2, 3, 4, 5, 6])\nleft, right = np.split(arr, 2)\nprint(left, right)\n",
+      "language": "python"
+    },
+    {
+      "_key": "00669502f4f0",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "7db28ed08352",
+          "_type": "span",
+          "marks": [
+            "88e8bbdcdfc4"
+          ],
+          "text": "Official Documentation"
+        }
+      ],
+      "markDefs": [
+        {
+          "_key": "88e8bbdcdfc4",
+          "_type": "link",
+          "href": "https://numpy.org/"
+        }
+      ],
+      "style": "h2"
+    },
+    {
+      "_key": "8a9402bbaef1",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "9f21b0d93d71",
+          "_type": "span",
+          "marks": [
+            "d77740fab902"
+          ],
+          "text": "Hands on NumPy"
+        }
+      ],
+      "markDefs": [
+        {
+          "_key": "d77740fab902",
+          "_type": "link",
+          "href": "https://www.youtube.com/live/UDWuyny9q2c?si=FpoFTTgrze6-t4hf"
+        }
+      ],
+      "style": "h2"
+    },
+    {
+      "_key": "805d7d3f37cc",
+      "_type": "block",
+      "children": [
+        {
+          "_key": "c820779d6ae6",
+          "_type": "span",
+          "marks": [
+            "a2bb4ecc77f6"
+          ],
+          "text": "Numpy Visualizer"
+        }
+      ],
+      "markDefs": [
+        {
+          "_key": "a2bb4ecc77f6",
+          "_type": "link",
+          "href": "https://numpylive.onrender.com/"
+        }
+      ],
+      "style": "h2"
+    }
+  ],
+  "mainImage": {
+    "_type": "image",
+    "alt": "An Introduction to the Numeric Python library of Machine Learning. It helps to deal with the complex math and algebra. ",
+    "asset": {
+      "_ref": "image-97122caaede39f981811a5966045a06572e58a42-335x150-png",
+      "_type": "reference"
+    }
+  },
+  "notebookUrl": "https://colab.research.google.com/drive/1Co2Z-nMmdrpDaTvhhlDhgtMP1M8XsR5-?usp=sharing",
+  "publishedAt": "2026-07-01T08:47:00.000Z",
+  "slug": {
+    "_type": "slug",
+    "current": "introduction-to-numpy"
+  },
+  "title": "Introduction to NumPy"
+}

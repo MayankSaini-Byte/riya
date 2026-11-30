@@ -652,6 +652,185 @@
 .aarray-add:hover:not(:disabled) { border-style: solid; background: var(--hover); color: var(--text); }
 .aarray-add:disabled { opacity: 0.5; cursor: not-allowed; }
 
+/* Article body — a column of blocks that reads like the outline of the piece.
+   Headings sit flush and bold, paragraphs indent under them, and code carries a
+   mono label, so a 400-block article can be scanned without opening anything. */
+.abody { display: grid; gap: 10px; }
+.abody-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.abody-stats { margin: 0; color: var(--text-3); font-size: 0.8rem; }
+.abody-find { max-width: 240px; height: 34px; font-size: 0.85rem; }
+.abody-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.abody-item { border: 1px solid transparent; border-radius: var(--r); transition: background 0.15s ease, border-color 0.15s ease; }
+.abody-item:hover { background: var(--sunken); }
+.abody-item.is-open { border-color: var(--border-2); background: var(--panel); box-shadow: var(--shadow); }
+.abody-row { display: flex; align-items: center; gap: 6px; padding: 2px 6px 2px 2px; }
+.abody-grip { flex: 1; display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 8px 8px; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 0.86rem; text-align: left; cursor: pointer; }
+.abody-kind { flex-shrink: 0; width: 76px; color: var(--text-3); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.abody-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abody-item[data-tone='h1'] .abody-summary { color: var(--text); font-size: 1.02rem; font-weight: 700; }
+.abody-item[data-tone='h2'] .abody-summary { color: var(--text); font-size: 0.95rem; font-weight: 650; }
+.abody-item[data-tone='h3'] .abody-summary { color: var(--text); font-weight: 600; }
+.abody-item[data-tone='normal'] .abody-grip,
+.abody-item[data-tone='blockquote'] .abody-grip,
+.abody-item[data-tone='code'] .abody-grip { padding-left: 22px; }
+.abody-item[data-tone='blockquote'] .abody-summary { font-style: italic; }
+.abody-item[data-tone='code'] .abody-kind,
+.abody-item[data-tone='code'] .abody-summary { font-family: var(--mono); }
+.abody-item[data-tone='code'] .abody-summary { font-size: 0.8rem; }
+.abody-item[data-tone='other'] .abody-summary { color: var(--text-3); font-style: italic; }
+.abody-fields { display: grid; gap: 10px; padding: 6px 14px 14px; border-top: 1px solid var(--border); }
+.abody-styles { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 8px; }
+.abody-style { height: 28px; padding: 0 11px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: 0.78rem; cursor: pointer; }
+.abody-style:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.abody-style.is-on { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.abody-text { font-size: 0.95rem; line-height: 1.6; resize: vertical; }
+.abody-text.is-h1 { font-size: 1.35rem; font-weight: 700; }
+.abody-text.is-h2 { font-size: 1.2rem; font-weight: 650; }
+.abody-text.is-h3 { font-size: 1.05rem; font-weight: 600; }
+.abody-text.is-blockquote { font-style: italic; }
+.abody-code { font-size: 0.84rem; line-height: 1.55; tab-size: 4; white-space: pre; resize: vertical; }
+.abody-help { margin: 0; color: var(--text-3); font-size: 0.76rem; }
+.abody-help code { padding: 1px 5px; border-radius: 4px; background: var(--sunken); font-family: var(--mono); font-size: 0.74rem; }
+.abody-insert { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; color: var(--text-3); font-size: 0.76rem; }
+.abody-insert button,
+.abody-add button { height: 30px; padding: 0 12px; border: 1px dashed var(--border-2); border-radius: var(--r); background: transparent; color: var(--text-2); font: inherit; font-size: 0.8rem; font-weight: 550; cursor: pointer; }
+.abody-insert button:hover,
+.abody-add button:hover { border-style: solid; background: var(--hover); color: var(--text); }
+.abody-add { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.abody-add button { height: 36px; }
+.abody-jump { justify-self: start; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+.abody-jump:hover { text-decoration: underline; }
+
+/* ── Write mode: the body as a document, in reading typography ─────────── */
+.awrite-modes { display: inline-flex; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--sunken); }
+.awrite-mode { height: 28px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.awrite-mode.is-on { background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+
+/* Stays in reach while a long article scrolls under it. */
+.awrite-toolbar { position: sticky; top: 8px; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--panel); box-shadow: var(--shadow); }
+.awrite-style-select { height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 0.82rem; }
+.awrite-tool { min-width: 32px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.awrite-tool:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.awrite-tool:disabled, .awrite-style-select:disabled { opacity: 0.4; cursor: not-allowed; }
+.awrite-tool.is-bold { font-weight: 800; }
+.awrite-tool.is-italic { font-style: italic; font-family: Georgia, serif; }
+.awrite-tool.is-mono { font-family: var(--mono); font-size: 0.76rem; }
+.awrite-sep { width: 1px; height: 20px; margin: 0 4px; background: var(--border); }
+
+/* The page: one calm column, like the article it becomes. */
+.awrite-page { max-width: 46rem; margin: 6px auto 0; padding: 22px 4px 8px; }
+.awrite-start { width: 100%; padding: 28px; border: 1px dashed var(--border-2); border-radius: var(--r-lg); background: transparent; color: var(--text-2); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.awrite-start:hover { background: var(--hover); color: var(--text); }
+
+.awrite-block { position: relative; }
+.awrite-block + .awrite-block { margin-top: 0.9rem; }
+.awrite-block.is-h1 { margin-top: 2.4rem; }
+.awrite-block.is-h2 { margin-top: 2.1rem; }
+.awrite-block.is-h3 { margin-top: 1.5rem; }
+.awrite-block.is-code, .awrite-block.is-quiz { margin-top: 1.4rem; margin-bottom: 1.4rem; }
+.awrite-block:first-child { margin-top: 0; }
+
+/* A bar in the margin marks the block you are in. It is the focus indicator
+   for the writing surface, so it is solid, not a hint. */
+.awrite-block::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: -14px; width: 3px; border-radius: 3px; background: var(--accent); opacity: 0; transition: opacity 0.15s ease; }
+.awrite-block:focus-within::before { opacity: 1; }
+.awrite-block.is-current:not(:focus-within)::before { opacity: 0.25; }
+
+/* The page's site-wide focus ring is right for buttons and inputs, and wrong
+   for prose: it boxes the paragraph you are writing. The margin bar replaces it. */
+.admin-shell .awrite-text:focus-visible,
+.admin-shell .awrite-code-text:focus-visible,
+.admin-shell .awrite-quiz-question:focus-visible { outline: none; }
+
+/* Block handles live in the left margin, outside the text, and only when the
+   editor is wide enough to have a margin. Narrower, the toolbar's ↑ ↓ Delete
+   act on the block you are in instead — nothing ever floats over the text. */
+.abody { container-type: inline-size; }
+.awrite-gutter { display: none; }
+@container (min-width: 58rem) {
+  .awrite-gutter { position: absolute; top: 2px; right: calc(100% + 22px); z-index: 3; display: flex; flex-direction: column; gap: 1px; opacity: 0; pointer-events: none; transition: opacity 0.12s ease; }
+  .awrite-block:hover > .awrite-gutter, .awrite-block:focus-within > .awrite-gutter { opacity: 1; pointer-events: auto; }
+  .awrite-gutter > button { display: grid; place-items: center; width: 22px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--text-3); font-size: 0.74rem; cursor: pointer; }
+  .awrite-gutter > button:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+  .awrite-gutter > button:disabled { opacity: 0.25; cursor: not-allowed; }
+}
+
+.awrite-tool.is-danger { color: var(--danger); }
+.awrite-tool.is-danger:hover:not(:disabled) { background: var(--danger-soft); color: var(--danger); }
+.awrite-toolbar .aconfirm { display: inline-flex; gap: 4px; }
+
+.awrite-text { display: block; width: 100%; padding: 1px 0; border: 0; outline: none; background: transparent; resize: none; overflow: hidden; color: var(--text); font: inherit; font-size: 1.03rem; line-height: 1.75; }
+.awrite-text::placeholder { color: var(--text-3); }
+.awrite-text.is-h1 { font-size: 1.9rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.025em; }
+.awrite-text.is-h2 { font-size: 1.45rem; font-weight: 700; line-height: 1.28; letter-spacing: -0.02em; }
+.awrite-text.is-h3 { font-size: 1.16rem; font-weight: 650; line-height: 1.35; }
+.awrite-text.is-blockquote { padding-left: 1rem; border-left: 2px solid var(--accent); color: var(--text-2); font-size: 1.12rem; font-style: italic; }
+/* List items sit close together, with their bullet or number in a hanging
+   indent, so a list reads as one thing and not as separate paragraphs. */
+.awrite-block.is-list + .awrite-block.is-list { margin-top: 0.3rem; }
+.awrite-li { display: grid; grid-template-columns: 1.6rem 1fr; align-items: baseline; padding-left: calc((var(--level, 1) - 1) * 1.5rem); }
+.awrite-li-mark { color: var(--text-3); font-size: 1.03rem; line-height: 1.75; text-align: left; font-variant-numeric: tabular-nums; }
+.awrite-tool.is-on { background: var(--accent); color: var(--on-accent); }
+.abody-item[data-tone='list'] .abody-grip { padding-left: 36px; }
+
+/* Callouts: a tinted aside, one colour per intent. */
+.awrite-callout { display: grid; gap: 8px; padding: 12px 14px 14px; border: 1px solid var(--border); border-left-width: 3px; border-radius: 10px; background: var(--sunken); }
+.awrite-callout.is-info { border-left-color: #0ea5e9; }
+.awrite-callout.is-warning { border-left-color: #d97706; }
+.awrite-callout.is-success { border-left-color: var(--ok); }
+.awrite-callout-head { display: flex; flex-wrap: wrap; gap: 4px; }
+.awrite-callout-text { display: block; width: 100%; padding: 0; border: 0; outline: none; background: transparent; resize: none; overflow: hidden; color: var(--text); font: inherit; font-size: 0.98rem; line-height: 1.65; }
+.admin-shell .awrite-callout-text:focus-visible { outline: none; }
+.abody-item[data-tone='callout'] .abody-grip { padding-left: 22px; }
+
+.awrite-other { margin: 0; padding: 12px 14px; border: 1px dashed var(--border-2); border-radius: var(--r); color: var(--text-3); font-size: 0.85rem; }
+
+/* Code stays dark in either theme, as it is on the site. */
+.awrite-code { overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; background: #1e1e1e; }
+.awrite-code-head { display: flex; flex-wrap: wrap; gap: 4px; padding: 7px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: #252526; }
+.awrite-code .awrite-chip { border-color: rgba(255, 255, 255, 0.12); color: #a1a1aa; }
+.awrite-code .awrite-chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.awrite-code .awrite-chip.is-on { border-color: #e4e4e7; background: #e4e4e7; color: #18181b; }
+.awrite-code-text { display: block; width: 100%; min-height: 4.5rem; padding: 12px 14px; border: 0; outline: none; background: transparent; resize: none; overflow: hidden; color: #e4e4e7; font-family: var(--mono); font-size: 0.85rem; line-height: 1.6; tab-size: 4; white-space: pre; overflow-x: auto; }
+.awrite-code-text::placeholder { color: #71717a; }
+
+.awrite-chip { height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+.awrite-chip:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.awrite-chip.is-on { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+
+/* Quiz: framed apart from the prose, because it asks the reader to stop. */
+.awrite-quiz { display: grid; gap: 12px; padding: 16px 18px; border: 1px solid var(--border-2); border-radius: 14px; background: var(--sunken); }
+.awrite-quiz-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.awrite-quiz-label { color: var(--text-3); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.awrite-quiz-kinds { display: flex; gap: 4px; }
+.awrite-quiz-question { display: block; width: 100%; padding: 0; border: 0; outline: none; background: transparent; resize: none; overflow: hidden; color: var(--text); font: inherit; font-size: 1.1rem; font-weight: 650; line-height: 1.4; }
+.awrite-quiz-options { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.awrite-quiz-options li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 6px 8px 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+.awrite-quiz-options li.is-correct { border-color: var(--ok); }
+.awrite-quiz-mark { width: 18px; height: 18px; padding: 0; border: 1.5px solid var(--border-2); border-radius: 50%; background: transparent; cursor: pointer; }
+.awrite-quiz-mark.is-box { border-radius: 5px; }
+.awrite-quiz-mark[aria-checked='true'] { border-color: var(--ok); background: var(--ok); box-shadow: inset 0 0 0 3px var(--panel); }
+.awrite-quiz-option { width: 100%; height: 30px; padding: 0; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 0.92rem; }
+.awrite-quiz-remove { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); font-size: 1.05rem; cursor: pointer; }
+.awrite-quiz-remove:hover { background: var(--danger-soft); color: var(--danger); }
+.awrite-quiz-add { justify-self: start; height: 30px; padding: 0 12px; border: 1px dashed var(--border-2); border-radius: 8px; background: transparent; color: var(--text-2); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.awrite-quiz-add:hover { border-style: solid; background: var(--hover); color: var(--text); }
+.awrite-quiz-explain { display: block; width: 100%; min-height: 2.4rem; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; outline: none; background: var(--panel); resize: none; overflow: hidden; color: var(--text-2); font: inherit; font-size: 0.88rem; line-height: 1.55; }
+.awrite-quiz-explain:focus, .awrite-quiz-option:focus { color: var(--text); }
+.awrite-quiz-status { margin: 0; color: var(--text-3); font-size: 0.76rem; }
+.awrite-quiz-status.is-warn { color: var(--warn); }
+
+.awrite-end { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; padding-top: 18px; border-top: 1px dashed var(--border); }
+.awrite-end button { height: 34px; padding: 0 13px; border: 1px dashed var(--border-2); border-radius: var(--r); background: transparent; color: var(--text-2); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.awrite-end button:hover { border-style: solid; background: var(--hover); color: var(--text); }
+
+@media (max-width: 700px) {
+  .awrite-page { padding: 18px 2px 8px; }
+  .awrite-block::before { left: -8px; }
+  .awrite-text.is-h1 { font-size: 1.55rem; }
+  .awrite-text.is-h2 { font-size: 1.3rem; }
+}
+
 /* Password */
 .apass { position: relative; }
 .apass .actrl { padding-right: 42px; }
@@ -907,3 +1086,12 @@
   .ks-savebar-actions > * { flex: 1; }
   .atoasts { right: 12px; left: 12px; bottom: 12px; width: auto; }
 }
+
+/* ---- Site pages (show / hide public sections) ---------------------------- */
+.site-pages-lede { max-width: 62ch; margin: 0 0 20px; line-height: 1.6; }
+.site-pages-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--panel); }
+.site-pages-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 20px; }
+.site-pages-row + .site-pages-row { border-top: 1px solid var(--border); }
+.site-pages-text { display: grid; gap: 4px; min-width: 0; }
+.site-pages-text strong { font-size: 0.98rem; }
+.site-pages-text code { font-family: var(--mono); font-size: 0.78rem; color: var(--text-3); }

@@ -1,0 +1,205 @@
+/* ==========================================================================
+   Motion primitives: initial states + CSS-driven effects.
+   JS (src/motion) writes numbers/classes; CSS does the drawing.
+   ========================================================================== */
+
+/* Hidden until JS reveals; reduced-motion and no-JS paths stay visible. */
+.split-title,
+.split-lines,
+.reveal { visibility: hidden; }
+.is-reduced-motion .split-title,
+.is-reduced-motion .split-lines,
+.is-reduced-motion .reveal { visibility: visible; }
+
+.st-word { display: inline-block; white-space: nowrap; }
+.st-char { display: inline-block; will-change: opacity, transform; }
+.split-lines .sl-line { display: block; }
+.split-lines .sl-word { display: inline-block; }
+
+/* ---- Route view ------------------------------------------------------ */
+.route-view {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.is-changing body { cursor: progress; }
+.is-changing .route-view { pointer-events: none; }
+
+/* ---- Develop (P4) ------------------------------------------------------ */
+.develop {
+  --p: 0;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--surface);
+}
+.develop__media {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc(20% - var(--p) * 20%));
+  filter: contrast(calc(var(--develop-contrast, 4) - var(--p) * (var(--develop-contrast, 4) - 1)));
+  transition: clip-path .2s var(--ease-soft), filter .2s var(--ease-soft);
+}
+.develop__media > img,
+.develop__media > picture,
+.develop__media > picture img,
+.develop__media > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.develop__veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: hard-light;
+  opacity: calc(1 - var(--p));
+  transition: opacity .2s var(--ease-soft);
+}
+.develop--veil-dark .develop__veil { background: var(--ink-black-300); opacity: calc(.6 - var(--p) * .6); }
+.develop--veil-light .develop__veil { background: var(--alabaster-grey-800); opacity: calc(.85 - var(--p) * .85); }
+.develop--veil-none .develop__veil { display: none; }
+.is-touch .develop__media { filter: none; }
+.is-reduced-motion .develop__media { clip-path: none; filter: none; transition: none; }
+.is-reduced-motion .develop__veil { display: none; }
+
+/* ---- Clip reveal (P5) -------------------------------------------------- */
+.clip-reveal {
+  position: relative;
+  overflow: hidden;
+}
+.clip-reveal > img,
+.clip-reveal > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: contrast(10);
+  clip-path: inset(20%);
+  transition: clip-path var(--d-base) var(--ease-in-out), filter var(--d-base) var(--ease-in-out), opacity var(--d-base) var(--ease-in-out);
+}
+.clip-reveal--circle > img,
+.clip-reveal--circle > * { clip-path: circle(30% at 50% 50%); }
+.clip-reveal.is-inview > img,
+.clip-reveal.is-inview > * { opacity: 1; filter: contrast(1); clip-path: inset(0); }
+.clip-reveal--circle.is-inview > img,
+.clip-reveal--circle.is-inview > * { clip-path: circle(50% at 50% 50%); }
+.is-reduced-motion .clip-reveal > * { opacity: 1; filter: none; clip-path: none; transition: none; }
+
+/* ---- Arrow link (reference .c-button) --------------------------------- */
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-24);
+  padding: 5px 0;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-label);
+  font-stretch: 125%;
+  font-weight: 600;
+  font-size: max(var(--fs-label), 11px);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--fg);
+  white-space: nowrap;
+  transition: color var(--d-fast) var(--ease);
+}
+.arrow-link__text { transition: color var(--d-fast) var(--ease); }
+.arrow-link__icon {
+  position: relative;
+  display: inline-block;
+  width: 20px;
+  height: 8px;
+  overflow: hidden;
+  flex: none;
+}
+.arrow-link__a,
+.arrow-link__b {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--d-base) var(--ease), opacity var(--d-base) var(--ease);
+}
+.arrow-link__b { transform: translateX(-20px); opacity: 0; }
+.arrow-link:hover .arrow-link__text,
+.arrow-link:focus-visible .arrow-link__text { color: var(--fg-dim); }
+.arrow-link:hover .arrow-link__a,
+.arrow-link:focus-visible .arrow-link__a { transform: translateX(20px); opacity: 0; }
+.arrow-link:hover .arrow-link__b,
+.arrow-link:focus-visible .arrow-link__b { transform: translateX(0); opacity: 1; transition-delay: .1s; }
+
+.arrow-link--reverse { flex-direction: row-reverse; }
+.arrow-link--reverse .arrow-link__icon svg { transform: scaleX(-1); }
+.arrow-link--reverse .arrow-link__b { transform: translateX(20px); }
+.arrow-link--reverse:hover .arrow-link__a,
+.arrow-link--reverse:focus-visible .arrow-link__a { transform: translateX(-20px); }
+.arrow-link--reverse:hover .arrow-link__b,
+.arrow-link--reverse:focus-visible .arrow-link__b { transform: translateX(0); }
+
+.arrow-link--solid {
+  padding: 15px 20px;
+  border: 1px solid var(--fg);
+  border-radius: var(--radius);
+  background: var(--fg);
+  color: var(--bg);
+  transition: background-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
+}
+.arrow-link--solid:hover,
+.arrow-link--solid:focus-visible { background: transparent; color: var(--fg); }
+.arrow-link--solid:hover .arrow-link__text,
+.arrow-link--solid:focus-visible .arrow-link__text { color: var(--fg); }
+.arrow-link:disabled,
+.arrow-link[aria-disabled='true'] { opacity: .45; pointer-events: none; }
+
+/* ---- Dim-others hover groups ------------------------------------------ */
+.dim-group .dim-item { transition: color var(--d-fast) var(--ease); }
+.dim-group:hover .dim-item { color: var(--fg-dim); }
+.dim-group .dim-item:hover,
+.dim-group .dim-item:focus-visible { color: var(--fg); }
+
+.flicker__w { transition: color var(--d-base) var(--ease); }
+.flicker__amp { font-family: var(--font-outline); }
+
+/* ---- Shader wipe (P7) -------------------------------------------------- */
+.shader-wipe {
+  --wipe: 0;
+  position: relative;
+  background: transparent;
+}
+.shader-wipe__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.shader-wipe__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.shader-wipe__canvas.is-hidden { display: none; }
+.shader-wipe__fallback {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--wipe-to) calc(var(--wipe) * 100% - 10%), var(--wipe-from) calc(var(--wipe) * 100% + 10%));
+}
+.shader-wipe__content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  color: var(--fg);
+  transition: color var(--d-base) var(--ease);
+}
+
+/* ---- Hover smoke (P10) ------------------------------------------------- */
+.hover-smoke {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}

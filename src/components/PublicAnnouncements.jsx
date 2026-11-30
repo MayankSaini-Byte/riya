@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Reveal } from '../motion'
 
 export default function PublicAnnouncements() {
   const [announcements, setAnnouncements] = useState([])
+  const [dismissed, setDismissed] = useState(() => new Set())
 
   useEffect(() => {
     let active = true
@@ -20,14 +22,24 @@ export default function PublicAnnouncements() {
     return () => { active = false }
   }, [])
 
-  if (!announcements.length) return null
+  const visible = announcements.filter(item => !dismissed.has(item._id))
+  if (!visible.length) return null
   return (
     <aside aria-label="Announcements" className="public-announcements">
-      {announcements.map(item => (
-        <div key={item._id} className="public-announcement">
+      {visible.map((item, i) => (
+        <Reveal key={item._id} className="public-announcement" index={i} delay={1.2} trigger="mount">
+          <span className="t-label">Notice</span>
           <strong>{item.title}</strong>
           {item.body && <span>{item.body}</span>}
-        </div>
+          <button
+            type="button"
+            className="public-announcement__close"
+            aria-label="Dismiss announcement"
+            onClick={() => setDismissed(prev => new Set(prev).add(item._id))}
+          >
+            ×
+          </button>
+        </Reveal>
       ))}
     </aside>
   )

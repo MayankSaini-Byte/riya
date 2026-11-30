@@ -1,0 +1,231 @@
+/* Rostex (1001fonts FFP licence: personal / non-profit use; see
+   public/fonts/rostex/LICENSE.txt). Caps-only display face. */
+@font-face {
+  font-family: 'Rostex';
+  src: url('/fonts/rostex/Rostex-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Rostex';
+  src: url('/fonts/rostex/Rostex-Oblique.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Rostex Outline';
+  src: url('/fonts/rostex/Rostex-Outline.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   Design tokens: palette scales, theme roles, type, space, motion.
+   Components use the ROLE tokens (--bg, --fg, --fg-dim...) only.
+   ========================================================================== */
+
+:root {
+  /* ---- Palette scales (500 = default) ---------------------------------- */
+  --ink-black-100: #030609;
+  --ink-black-200: #050b11;
+  --ink-black-300: #08111a;
+  --ink-black-400: #0b1622;
+  --ink-black-500: #0d1b2a;
+  --ink-black-600: #234870;
+  --ink-black-700: #3875b6;
+  --ink-black-800: #74a3d4;
+  --ink-black-900: #bad1ea;
+
+  --prussian-blue-100: #05080c;
+  --prussian-blue-200: #0b0f18;
+  --prussian-blue-300: #101724;
+  --prussian-blue-400: #161f30;
+  --prussian-blue-500: #1b263b;
+  --prussian-blue-600: #364c75;
+  --prussian-blue-700: #5172af;
+  --prussian-blue-800: #8ba1ca;
+  --prussian-blue-900: #c5d0e4;
+
+  --dusk-blue-100: #0d1218;
+  --dusk-blue-200: #1a242f;
+  --dusk-blue-300: #273647;
+  --dusk-blue-400: #34485f;
+  --dusk-blue-500: #415a77;
+  --dusk-blue-600: #587aa1;
+  --dusk-blue-700: #819bb9;
+  --dusk-blue-800: #abbcd1;
+  --dusk-blue-900: #d5dee8;
+
+  --dusty-denim-100: #161c23;
+  --dusty-denim-200: #2c3746;
+  --dusty-denim-300: #425369;
+  --dusty-denim-400: #586f8d;
+  --dusty-denim-500: #778da9;
+  --dusty-denim-600: #91a2ba;
+  --dusty-denim-700: #acbacb;
+  --dusty-denim-800: #c8d1dc;
+  --dusty-denim-900: #e3e8ee;
+
+  --alabaster-grey-100: #2e2f2a;
+  --alabaster-grey-200: #5b5e53;
+  --alabaster-grey-300: #898c7e;
+  --alabaster-grey-400: #b4b6ad;
+  --alabaster-grey-500: #e0e1dd;
+  --alabaster-grey-600: #e5e6e3;
+  --alabaster-grey-700: #ececea;
+  --alabaster-grey-800: #f2f3f1;
+  --alabaster-grey-900: #f9f9f8;
+
+  /* Signal: warm amber, the complement of the blue palette. Used only to
+     make organiser-highlighted text impossible to miss. */
+  --signal: #f4a261;
+  --signal-ink: #08111a;
+
+  /* ---- Type ------------------------------------------------------------- */
+  --font-display: 'Rostex', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-outline: 'Rostex Outline', 'Rostex', 'Archivo', sans-serif;
+  --font-label: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-ui: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Reading pages: an academic serif for headings and questions. */
+  --font-academic: 'Source Serif 4', 'Source Serif Pro', Georgia, 'Times New Roman', serif;
+
+  --fs-hero: 112px;
+  --fs-h1: 76px;
+  --fs-h2: 60px;
+  --fs-h3: 44px;
+  --fs-h4: 34px;
+  --fs-h5: 27px;
+  --fs-h6: 19px;
+  --fs-lead: 30px;
+  --fs-body-serif: 18px;
+  --fs-caps: 14px;
+  --fs-label: 10px;
+  --fs-ui: 15px;
+
+  --ls-label: 0.1em;
+
+  /* ---- Space ------------------------------------------------------------ */
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-24: 24px;
+  --s-32: 32px;
+  --s-64: 64px;
+  --s-128: 128px;
+  --s-192: 192px;
+
+  --radius: 4px;
+  --nav-w: 80px;
+  --nav-inset: 24px;
+  --bar-h: 60px;
+  --container-left: calc(var(--nav-w) + var(--nav-inset));
+  --container-pad: 32px;
+  --grid-cols: 12;
+  --grid-gap: 24px;
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --ease: cubic-bezier(.215, .61, .355, 1);          /* power2.out */
+  --ease-in-out: cubic-bezier(.645, .045, .355, 1);  /* power2.inOut */
+  --ease-in: cubic-bezier(.55, .055, .675, .19);     /* power2.in */
+  --ease-slow: cubic-bezier(.77, 0, .175, 1);        /* power3.inOut */
+  --ease-soft: cubic-bezier(.25, .46, .45, .94);     /* power1.out */
+  --d-fast: .3s;
+  --d-base: .6s;
+  --d-text: .8s;
+  --d-block: 1s;
+  --d-title: 1.5s;
+  --d-fx: 1.6s;
+  --d-cine: 3s;
+}
+
+@media (max-width: 1399px) {
+  :root {
+    --fs-hero: 92px;
+    --fs-h1: 64px;
+    --fs-h3: 38px;
+    --fs-h5: 24px;
+    --fs-lead: 26px;
+    --fs-caps: 12px;
+  }
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --fs-h1: 52px;
+    --fs-h2: 46px;
+    --fs-h4: 30px;
+    --fs-lead: 24px;
+    --fs-body-serif: 17px;
+    --fs-label: 11px;
+    --container-left: 0px;
+    --container-pad: 16px;
+    --grid-cols: 4;
+    --grid-gap: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --fs-hero: 46px;
+    --fs-h1: 34px;
+    --fs-h2: 30px;
+    --fs-h3: 26px;
+    --fs-h4: 22px;
+    --fs-h5: 20px;
+    --fs-h6: 16px;
+    --fs-lead: 19px;
+    --fs-body-serif: 16px;
+  }
+}
+
+@media (min-width: 1900px) {
+  :root { --container-pad: 12vw; }
+}
+
+/* ---- Theme roles --------------------------------------------------------- */
+:root,
+[data-theme='dark'] {
+  --bg: var(--ink-black-500);
+  --bg-deep: var(--ink-black-300);
+  --surface: var(--prussian-blue-500);
+  --surface-2: var(--prussian-blue-400);
+  --fg: var(--alabaster-grey-500);
+  --fg-dim: var(--dusty-denim-500);
+  --fg-faint: var(--dusk-blue-500);
+  --line: rgba(129, 155, 185, .22);
+  --line-strong: rgba(129, 155, 185, .45);
+  --glass: rgba(224, 225, 221, .06);
+  --accent: var(--dusty-denim-700);
+  --veil: var(--ink-black-300);
+  color-scheme: dark;
+}
+
+/* Legacy aliases still referenced by older component stylesheets. */
+:root,
+[data-theme] {
+  --text: var(--fg);
+  --muted: var(--fg-dim);
+  --border: var(--line);
+  --cyan: var(--accent);
+  --purple: var(--dusty-denim-600);
+  --accent-pink: var(--dusty-denim-700);
+}
+
+[data-theme='light'] {
+  --bg: var(--alabaster-grey-500);
+  --bg-deep: var(--alabaster-grey-800);
+  --surface: var(--alabaster-grey-700);
+  --surface-2: var(--alabaster-grey-600);
+  --fg: var(--ink-black-500);
+  --fg-dim: var(--dusk-blue-500);
+  --fg-faint: var(--dusty-denim-500);
+  --line: rgba(65, 90, 119, .25);
+  --line-strong: rgba(65, 90, 119, .5);
+  --glass: rgba(13, 27, 42, .05);
+  --accent: var(--dusk-blue-500);
+  --veil: var(--alabaster-grey-800);
+  color-scheme: light;
+}

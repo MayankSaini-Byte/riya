@@ -1,9 +1,9 @@
 import { useState, useEffect, useMemo } from 'react'
-import { motion } from 'framer-motion'
 import MindCard from '../components/MindCard'
 import PageTransition from '../components/PageTransition'
 import { fetchMinds as loadMinds } from '../lib/sanity'
-import { InteractiveGridPattern } from '../components/InteractiveGridPattern'
+import { ArrowLink, Parallax, Reveal, SplitTitle } from '../motion'
+import './Minds.css'
 
 export default function Minds() {
   const [minds, setMinds] = useState([])
@@ -11,18 +11,15 @@ export default function Minds() {
   const [search, setSearch] = useState('')
 
   useEffect(() => {
-    async function fetchMinds() {
-      try {
-        const fetchedMinds = await loadMinds()
-        setMinds(fetchedMinds)
-      } catch (err) {
-        console.error("Failed to fetch minds from Sanity:", err)
-        setMinds([])
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchMinds()
+    let active = true
+    loadMinds()
+      .then(list => { if (active) setMinds(list) })
+      .catch(err => {
+        console.error('Failed to fetch minds:', err)
+        if (active) setMinds([])
+      })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
   }, [])
 
   const filtered = useMemo(() => {
@@ -35,124 +32,82 @@ export default function Minds() {
     )
   }, [minds, search])
 
+  // Three editorial columns; the middle one drifts against the scroll.
+  const columns = [[], [], []]
+  filtered.forEach((mind, i) => columns[i % 3].push({ mind, i }))
+
   return (
-    <PageTransition className="page minds-page" style={{ position: 'relative', overflow: 'hidden' }}>
-      {/* Background grid pattern */}
-      <div style={{
-        position: 'absolute',
-        inset: '-30% 0',
-        height: '200%',
-        width: '100%',
-        transform: 'skewY(12deg)',
-        WebkitMaskImage: 'radial-gradient(400px circle at center, white, transparent)',
-        maskImage: 'radial-gradient(400px circle at center, white, transparent)',
-        zIndex: 0,
-        pointerEvents: 'none'
-      }}>
-        <InteractiveGridPattern width={40} height={40} className="grid-bg" />
-      </div>
+    <PageTransition className="page minds-page" data-theme="dark">
+      <header className="minds-head container">
+        <SplitTitle as="h1" className="t-h1 minds-head__title" trigger="mount" delay={0.1} spacing="0.3em">
+          Explore our <em>Minds</em>
+        </SplitTitle>
+        <Reveal as="p" className="minds-head__lead" trigger="mount" delay={0.5}>
+          Tutorials, explainers and deep dives written by members of Binary Minds.
+        </Reveal>
 
-      <div className="minds-container" style={{ position: 'relative', zIndex: 1 }}>
-        {/* ── Hero Header ── */}
-        <motion.div
-          className="minds-hero"
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          <h1 className="minds-hero-title">
-            Explore Our <span className="minds-hero-accent">Minds</span>
-          </h1>
-
-          {/* ── Search Bar ── */}
-          <motion.div
-            className="minds-search-wrap"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-          >
-            <div className="minds-search-bar">
-              <svg className="minds-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
-                type="text"
-                className="minds-search-input"
-                placeholder="Search by title, author, or category..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              {search && (
-                <button
-                  className="minds-search-clear"
-                  onClick={() => setSearch('')}
-                  aria-label="Clear search"
-                >
-                  ×
-                </button>
-              )}
-            </div>
-          </motion.div>
-        </motion.div>
-
-        {/* ── Results count ── */}
-        {!loading && (
-          <motion.div
-            className="minds-results-bar"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-          >
-            <span className="minds-results-count">
+        <Reveal className="minds-search" trigger="mount" delay={0.7}>
+          <label className="t-label minds-search__label" htmlFor="minds-search">Search the archive</label>
+          <div className="minds-search__row">
+            <input
+              id="minds-search"
+              type="search"
+              className="minds-search__input"
+              placeholder="Title, author or category…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              autoComplete="off"
+            />
+            {search && (
+              <button className="minds-search__clear t-label" onClick={() => setSearch('')} aria-label="Clear search">
+                Clear ×
+              </button>
+            )}
+          </div>
+          {!loading && (
+            <p className="t-label minds-search__count" aria-live="polite">
               {filtered.length} {filtered.length === 1 ? 'article' : 'articles'}
-              {search && ` matching "${search}"`}
-            </span>
-          </motion.div>
-        )}
-
-        {/* ── Cards Grid ── */}
-        <div className="minds-grid">
-          {loading ? (
-            [1, 2, 3, 4, 5, 6].map(i => (
-              <div key={i} className="mind-card-skeleton" style={{ animationDelay: `${i * 0.1}s` }} />
-            ))
-          ) : filtered.length > 0 ? (
-            filtered.map((mind, i) => (
-              <motion.div
-                key={mind._id || mind.slug?.current || i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '50px' }}
-                transition={{ duration: 0.5, delay: Math.min(i * 0.08, 0.4) }}
-              >
-                <MindCard mind={mind} />
-              </motion.div>
-            ))
-          ) : (
-            <motion.div
-              className="minds-empty"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4 }}
-            >
-              <div className="minds-empty-icon">🔍</div>
-              <h3>No articles found</h3>
-              <p>
-                {search
-                  ? `Nothing matches "${search}". Try a different search term.`
-                  : 'Check back later for new editions.'
-                }
-              </p>
-              {search && (
-                <button className="btn-secondary" onClick={() => setSearch('')} style={{ marginTop: '1rem' }}>
-                  Clear Search
-                </button>
-              )}
-            </motion.div>
+              {search && ` matching “${search}”`}
+            </p>
           )}
-        </div>
-      </div>
+        </Reveal>
+      </header>
+
+      <section className="minds-list container" aria-label="Minds">
+        {loading ? (
+          <div className="minds-grid">
+            {[0, 1, 2].map(col => (
+              <div key={col} className="minds-grid__col">
+                {[0, 1].map(i => <div key={i} className="mind-card-skeleton" />)}
+              </div>
+            ))}
+          </div>
+        ) : filtered.length > 0 ? (
+          <div className="minds-grid">
+            {columns.map((col, c) => {
+              const Col = c === 1 ? Parallax : 'div'
+              const props = c === 1 ? { from: 80, to: -80 } : {}
+              return (
+                <Col key={c} className="minds-grid__col" {...props}>
+                  {col.map(({ mind, i }) => (
+                    <Reveal key={mind._id || mind.slug?.current || i} index={i % 3}>
+                      <MindCard mind={mind} />
+                    </Reveal>
+                  ))}
+                </Col>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="minds-empty">
+            <p className="t-h3">No articles found</p>
+            <p className="t-caps minds-empty__hint">
+              {search ? `Nothing matches “${search}”. Try a different search term.` : 'Check back later for new editions.'}
+            </p>
+            {search && <ArrowLink onClick={() => setSearch('')}>Clear search</ArrowLink>}
+          </div>
+        )}
+      </section>
     </PageTransition>
   )
 }

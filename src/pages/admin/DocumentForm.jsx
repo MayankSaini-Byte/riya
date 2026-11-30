@@ -4,6 +4,7 @@ import {
   Chips, Combo, Confirm, Counter, Field, RankPicker, Section, Segmented, Switch, TextArea, TextInput,
 } from './fields'
 import { fromLocalInput, getPath, setPath, slugify, toLocalInput } from './schema'
+import BodyEditor from './BodyEditor'
 
 // Walks a form schema from schema.js and renders real controls for it. The JSON
 // textarea this replaces is still available behind the editor's Raw JSON toggle.
@@ -37,6 +38,10 @@ function Control({ field, value, document, onField, sources, readOnly, id }) {
         }}
       />
     )
+  }
+
+  if (field.type === 'portableText') {
+    return <BodyEditor value={value} readOnly={readOnly} onChange={next => onField(field.key, next)} />
   }
 
   if (field.type === 'segmented') {
@@ -140,7 +145,7 @@ function FieldRow({ field, document, value, onField, sources, readOnly, idPrefix
       </div>
     )
   }
-  const wide = ['textarea', 'lines', 'chips', 'rank', 'image', 'articleLink'].includes(field.type) || field.key === 'slug.current'
+  const wide = ['textarea', 'lines', 'chips', 'rank', 'image', 'articleLink', 'portableText'].includes(field.type) || field.key === 'slug.current'
   return (
     <Field label={field.label} hint={field.hint} required={field.required} htmlFor={id} wide={wide}>
       <Control field={field} value={value} document={document} onField={onField} sources={sources} readOnly={readOnly} id={id} />

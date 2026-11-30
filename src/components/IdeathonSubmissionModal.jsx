@@ -185,6 +185,7 @@ export default function IdeathonSubmissionModal({ isOpen, onClose, isDeadlinePas
     <AnimatePresence>
       <motion.div 
         className="modal-overlay"
+        data-lenis-prevent
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -192,10 +193,10 @@ export default function IdeathonSubmissionModal({ isOpen, onClose, isDeadlinePas
       >
         <motion.div 
           className="modal-card"
-          initial={{ scale: 0.9, opacity: 0, y: 20 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.9, opacity: 0, y: 20 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+          initial={{ opacity: 0, x: 60 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: 60 }}
+          transition={{ duration: 0.6, ease: [0.215, 0.61, 0.355, 1] }}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="modal-header">
@@ -221,14 +222,12 @@ export default function IdeathonSubmissionModal({ isOpen, onClose, isDeadlinePas
                 <button 
                   className="submit-btn" 
                   onClick={() => setIsSuccess(false)}
-                  style={{ padding: '0.75rem 1.5rem', textTransform: 'none' }}
                 >
                   Submit Another Idea
                 </button>
                 <button 
-                  className="modal-close-btn" 
+                  className="modal-done-btn" 
                   onClick={handleClose}
-                  style={{ width: 'auto', borderRadius: '12px', padding: '0.75rem 1.5rem', background: 'rgba(255,255,255,0.08)' }}
                 >
                   Done
                 </button>
@@ -237,7 +236,7 @@ export default function IdeathonSubmissionModal({ isOpen, onClose, isDeadlinePas
           ) : (
             <form onSubmit={handleSubmit} className="modal-body">
               {isDeadlinePassed && (
-                <div className="error-alert" style={{ background: 'rgba(71, 85, 105, 0.2)', borderColor: '#64748b', color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <div className="error-alert is-locked">
                   <FaLock /> Submissions closed on 9th August at 6:00 PM.
                 </div>
               )}
@@ -380,7 +379,6 @@ export default function IdeathonSubmissionModal({ isOpen, onClose, isDeadlinePas
                   type="submit" 
                   className="submit-btn"
                   disabled={isSubmitting || isDeadlinePassed}
-                  style={isDeadlinePassed ? { background: '#475569', boxShadow: 'none', cursor: 'not-allowed', opacity: 0.7 } : undefined}
                 >
                   {isSubmitting ? (
                     <>
