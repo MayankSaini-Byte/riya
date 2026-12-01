@@ -48,18 +48,33 @@ function cleanLinkLabel(url) {
   return String(url || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')
 }
 
+function getCaseMaterialLabel(point) {
+  if (point?.urlLabel && point.urlLabel.trim()) return point.urlLabel.trim()
+  if (point?.url && typeof point.url === 'object' && point.url.name) return point.url.name
+  return 'Case material'
+}
+
 export default function Events({ tab = 'details' }) {
   const { eventId } = useParams()
   const [events, setEvents] = useState(() => newestFirst(eventsData))
+  const [resultEventIds, setResultEventIds] = useState(() => new Set(['ideathon']))
   const [loaded, setLoaded] = useState(false)
   const [isSubmissionModalOpen, setIsSubmissionModalOpen] = useState(false)
 
   useEffect(() => {
     let active = true
-    fetch('/api/public/content?type=siteEvent')
-      .then(response => (response.ok ? response.json() : null))
-      .then(result => {
-        if (!active || !result?.managed) return
+    Promise.allSettled([
+      fetch('/api/public/content?type=siteEvent').then(r => (r.ok ? r.json() : null)),
+      fetch('/api/public/content?type=siteResult').then(r => (r.ok ? r.json() : null)),
+    ])
+      .then(([eventRes, resultRes]) => {
+        if (!active) return
+        if (resultRes.status === 'fulfilled' && resultRes.value?.documents) {
+          const ids = new Set(['ideathon', ...resultRes.value.documents.map(doc => doc.eventId).filter(Boolean)])
+          setResultEventIds(ids)
+        }
+        const result = eventRes.status === 'fulfilled' ? eventRes.value : null
+        if (!result?.managed) return
         const managed = (result.documents || []).map(event => ({
           ...event,
           id: event.id || event.slug?.current || event._id,
@@ -89,7 +104,6 @@ export default function Events({ tab = 'details' }) {
         const ids = new Set(managed.map(event => event.id))
         setEvents(newestFirst([...managed, ...eventsData.filter(event => !ids.has(event.id))]))
       })
-      .catch(() => {})
       .finally(() => { if (active) setLoaded(true) })
     return () => { active = false }
   }, [])
@@ -106,6 +120,7 @@ export default function Events({ tab = 'details' }) {
   const status = selectedEvent ? getEventStatus(selectedEvent) : null
   const isOpen = Boolean(selectedEvent?.endDate && new Date() < new Date(selectedEvent.endDate))
   const hasProblems = problemStatements.length > 0
+  const hasResults = Boolean(selectedEvent && resultEventIds.has(selectedEvent.id))
   const activeView = tab === 'results' ? 'results' : tab === 'problems' ? 'problems' : 'details'
   const routeId = selectedEvent ? encodeURIComponent(selectedEvent.id) : ''
 
@@ -116,6 +131,20 @@ export default function Events({ tab = 'details' }) {
   const hasContactSection = organizers.length > 0 || Boolean(contactHref)
   const detailSections = Array.isArray(selectedEvent?.details) ? selectedEvent.details : []
   const sectionOffset = hasDescription ? 1 : 0
+
+  const jumpLinks = selectedEvent ? [
+    ...(hasDescription ? [{ id: 'sec-overview', label: 'Overview' }] : []),
+    ...detailSections.map((detail, index) => ({
+      id: `sec-detail-${index}`,
+      label: detail.sectionTitle || detail.tag || `Section ${index + 1}`,
+    })),
+    ...(hasContactSection ? [{ id: 'sec-contact', label: 'Organisers & Contact' }] : []),
+  ] : []
+
+  const jumpToSection = (sectionId) => {
+    const target = document.getElementById(sectionId)
+    if (target) scrollToTarget(target, { offset: -96, duration: 0.7 })
+  }
 
   return (
     <PageTransition className="page events-page" data-theme="dark">
@@ -172,94 +201,150 @@ export default function Events({ tab = 'details' }) {
           )
         ) : (
           <div key={`detail-${selectedEvent.id}`} className="ev events-view">
-            <ArrowLink
-              reverse
-              to={activeView !== 'details' ? `/events/${routeId}` : '/events'}
-              className="back-btn"
-            >
-              {activeView !== 'details' ? 'Back to details' : 'All events'}
-            </ArrowLink>
+            <div className="ev-topbar">
+              <ArrowLink reverse to="/events" className="back-btn">
+                All events
+              </ArrowLink>
+            </div>
 
-            <header className="ev-hero">
-              <div className={`ev-hero-media${selectedEvent.image ? '' : ' is-blank'}`}>
-                {selectedEvent.image
-                  ? <img src={selectedEvent.image} alt="" />
-                  : <span className="event-img-blank" aria-hidden="true" />}
-              </div>
+            {activeView === 'details' ? (
+              <header className="ev-hero">
+                <div className={`ev-hero-media${selectedEvent.image ? '' : ' is-blank'}`}>
+                  {selectedEvent.image
+                    ? <img src={selectedEvent.image} alt="" />
+                    : <span className="event-img-blank" aria-hidden="true" />}
+                </div>
 
-              <div className="ev-hero-text">
-                <Reveal as="p" className="ev-kicker t-label" trigger="mount" simple>
-                  <span className={`event-status is-${status.toLowerCase()}`}>{status}</span>
-                  <span>{selectedEvent.type}</span>
-                </Reveal>
-
-                <SplitTitle as="h1" className="ev-title t-h1" trigger="mount" delay={0.15} spacing="0.3em">
-                  {selectedEvent.title}
-                </SplitTitle>
-
-                {(selectedEvent.startDate || selectedEvent.endDate) && (
-                  <Reveal as="p" className="ev-when t-caps" trigger="mount" delay={0.5}>
-                    {[formatDate(selectedEvent.startDate), formatDate(selectedEvent.endDate)]
-                      .filter(Boolean)
-                      .join(' — ')}
+                <div className="ev-hero-text">
+                  <Reveal as="p" className="ev-kicker t-label" trigger="mount" simple>
+                    <span className={`event-status is-${status.toLowerCase()}`}>{status}</span>
+                    <span>{selectedEvent.type}</span>
                   </Reveal>
-                )}
 
-                <Reveal className="ev-actions" trigger="mount" delay={0.65}>
-                  {selectedEvent.id === 'ideathon' ? (
-                    <ArrowLink variant="solid" to={`/events/${routeId}/results`}>View results</ArrowLink>
-                  ) : isOpen ? (
-                    <ArrowLink variant="solid" href={normalizeEventLink(selectedEvent.registrationLink) || '#'}>Register now</ArrowLink>
-                  ) : (
-                    <span className="ev-closed t-label">{withHighlights(selectedEvent.footerText)}</span>
+                  <SplitTitle as="h1" className="ev-title t-h1" trigger="mount" delay={0.15} spacing="0.3em">
+                    {selectedEvent.title}
+                  </SplitTitle>
+
+                  {(selectedEvent.startDate || selectedEvent.endDate) && (
+                    <Reveal as="p" className="ev-when t-caps" trigger="mount" delay={0.5}>
+                      {[formatDate(selectedEvent.startDate), formatDate(selectedEvent.endDate)]
+                        .filter(Boolean)
+                        .join(' — ')}
+                    </Reveal>
                   )}
-                  {selectedEvent.ruleBookLink && (
-                    <ArrowLink href={normalizeEventLink(selectedEvent.ruleBookLink)}>Rule book</ArrowLink>
+
+                  <Reveal className="ev-actions" trigger="mount" delay={0.65}>
+                    {hasResults && selectedEvent.id === 'ideathon' ? (
+                      <ArrowLink variant="solid" to={`/events/${routeId}/results`}>View results</ArrowLink>
+                    ) : isOpen ? (
+                      <ArrowLink variant="solid" href={normalizeEventLink(selectedEvent.registrationLink) || '#'}>Register now</ArrowLink>
+                    ) : (
+                      <span className="ev-closed t-label">{withHighlights(selectedEvent.footerText)}</span>
+                    )}
+                    {hasProblems && (
+                      <ArrowLink to={`/events/${routeId}/problems`}>Problem statements</ArrowLink>
+                    )}
+                    {selectedEvent.ruleBookLink && (
+                      <ArrowLink href={normalizeEventLink(selectedEvent.ruleBookLink)}>Rule book</ArrowLink>
+                    )}
+                    {contactHref && (
+                      <ArrowLink href={contactHref}>Email organisers</ArrowLink>
+                    )}
+                  </Reveal>
+
+                  {/* Deadline and key facts sit beside the poster, in the hero row. */}
+                  <Reveal as="aside" className="ev-card" trigger="mount" delay={0.8} aria-label="Event details">
+                    {selectedEvent.endDate && (
+                      <div className="ev-card-meter">
+                        <DeadlineMeter endDate={selectedEvent.endDate} startDate={selectedEvent.startDate} />
+                      </div>
+                    )}
+
+                    <dl className="ev-facts">
+                      <div><dt className="t-label">Format</dt><dd>{selectedEvent.type || 'Event'}</dd></div>
+                      <div><dt className="t-label">Status</dt><dd>{status}</dd></div>
+                      {formatDateTime(selectedEvent.startDate) && (
+                        <div><dt className="t-label">Starts</dt><dd>{formatDateTime(selectedEvent.startDate)}</dd></div>
+                      )}
+                      {formatDateTime(selectedEvent.endDate) && (
+                        <div><dt className="t-label">Ends</dt><dd>{formatDateTime(selectedEvent.endDate)}</dd></div>
+                      )}
+                      {contactHref && (
+                        <div className="ev-facts__wide">
+                          <dt className="t-label">Contact</dt>
+                          <dd><a href={contactHref} className="ev-inline-link ev-inline-mail">{contactEmail}</a></dd>
+                        </div>
+                      )}
+                    </dl>
+                  </Reveal>
+                </div>
+              </header>
+            ) : (
+              <header className="ev-subhero">
+                <div className="ev-subhero__info">
+                  <p className="ev-kicker t-label">
+                    <span className={`event-status is-${status.toLowerCase()}`}>{status}</span>
+                    <span>{selectedEvent.type}</span>
+                  </p>
+                  <h1 className="ev-subhero__title">{selectedEvent.title}</h1>
+                </div>
+                <div className="ev-subhero__actions">
+                  {isOpen && selectedEvent.registrationLink && (
+                    <ArrowLink variant="solid" href={normalizeEventLink(selectedEvent.registrationLink)}>Register now</ArrowLink>
                   )}
                   {contactHref && (
                     <ArrowLink href={contactHref}>Email organisers</ArrowLink>
                   )}
-                </Reveal>
+                </div>
+              </header>
+            )}
 
-                {/* Deadline and key facts sit beside the poster, in the hero row. */}
-                <Reveal as="aside" className="ev-card" trigger="mount" delay={0.8} aria-label="Event details">
-                  {selectedEvent.endDate && (
-                    <div className="ev-card-meter">
-                      <DeadlineMeter endDate={selectedEvent.endDate} startDate={selectedEvent.startDate} />
-                    </div>
-                  )}
-
-                  <dl className="ev-facts">
-                    <div><dt className="t-label">Format</dt><dd>{selectedEvent.type || 'Event'}</dd></div>
-                    <div><dt className="t-label">Status</dt><dd>{status}</dd></div>
-                    {formatDateTime(selectedEvent.startDate) && (
-                      <div><dt className="t-label">Starts</dt><dd>{formatDateTime(selectedEvent.startDate)}</dd></div>
-                    )}
-                    {formatDateTime(selectedEvent.endDate) && (
-                      <div><dt className="t-label">Ends</dt><dd>{formatDateTime(selectedEvent.endDate)}</dd></div>
-                    )}
-                    {contactHref && (
-                      <div className="ev-facts__wide">
-                        <dt className="t-label">Contact</dt>
-                        <dd><a href={contactHref} className="ev-inline-link ev-inline-mail">{contactEmail}</a></dd>
-                      </div>
-                    )}
-                  </dl>
-
-                  {hasProblems && activeView !== 'problems' && (
-                    <ArrowLink to={`/events/${routeId}/problems`}>Problem statements</ArrowLink>
-                  )}
-                </Reveal>
-              </div>
-            </header>
+            {(hasProblems || hasResults) && (
+              <nav className="ev-tabs" aria-label="Event sections">
+                <Link
+                  to={`/events/${routeId}`}
+                  className={`ev-tab t-label${activeView === 'details' ? ' is-active' : ''}`}
+                  aria-current={activeView === 'details' ? 'page' : undefined}
+                >
+                  <span>Event details</span>
+                </Link>
+                {hasProblems && (
+                  <Link
+                    to={`/events/${routeId}/problems`}
+                    className={`ev-tab t-label${activeView === 'problems' ? ' is-active' : ''}`}
+                    aria-current={activeView === 'problems' ? 'page' : undefined}
+                  >
+                    <span>Problem statements</span>
+                    <span className="ev-tab__count">{problemStatements.length}</span>
+                  </Link>
+                )}
+                {hasResults && (
+                  <Link
+                    to={`/events/${routeId}/results`}
+                    className={`ev-tab t-label${activeView === 'results' ? ' is-active' : ''}`}
+                    aria-current={activeView === 'results' ? 'page' : undefined}
+                  >
+                    <span>Results</span>
+                  </Link>
+                )}
+              </nav>
+            )}
 
             {activeView === 'results' ? (
               <div key="results-view" className="events-view">
                 <ResultsSection eventId={selectedEvent.id} />
+                <div className="ev-view-foot">
+                  <ArrowLink reverse to={`/events/${routeId}`}>Back to event details</ArrowLink>
+                </div>
               </div>
             ) : activeView === 'problems' ? (
               <div key="problems-view" className="ev-problems events-view">
-                <h2 className="problems-title t-h3">Problem <em>statements</em></h2>
+                <header className="ev-problems-head">
+                  <h2 className="problems-title t-h3">Problem <em>statements</em></h2>
+                  <p className="ev-problems-sub">
+                    Review each prompt below and open its case material folder for data, files, and briefs.
+                  </p>
+                </header>
                 {hasProblems ? (
                   <ol className="problems-list">
                     {problemStatements.map((point, index) => {
@@ -281,8 +366,8 @@ export default function Events({ tab = 'details' }) {
                             </p>
                             {/* Admin-saved links are plain URLs; built-in ones are { name, link }. */}
                             {safePointUrl && (
-                              <ArrowLink href={safePointUrl}>
-                                {typeof point.url === 'string' ? 'Reference link' : point.url.name || 'Reference link'}
+                              <ArrowLink variant="solid" href={safePointUrl}>
+                                {getCaseMaterialLabel(point)}
                               </ArrowLink>
                             )}
                           </div>
@@ -293,12 +378,33 @@ export default function Events({ tab = 'details' }) {
                 ) : (
                   <p className="ev-state__sub">No problem statements have been published for this event yet.</p>
                 )}
+                <div className="ev-view-foot">
+                  <ArrowLink reverse to={`/events/${routeId}`}>Back to event details</ArrowLink>
+                </div>
               </div>
             ) : (
               <div key="details-view" className="ev-body events-view">
+                {jumpLinks.length > 1 && (
+                  <nav className="ev-jumps" aria-label="Jump to section">
+                    <span className="ev-jumps__label t-label">On this page</span>
+                    <div className="ev-jumps__list">
+                      {jumpLinks.map(item => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className="ev-jump t-label"
+                          onClick={() => jumpToSection(item.id)}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </nav>
+                )}
+
                 <div className="ev-main">
                   {hasDescription && (
-                    <Reveal as="section" className="ev-block">
+                    <Reveal as="section" id="sec-overview" className="ev-block">
                       <p className="ev-block-label t-label">01 — OVERVIEW</p>
                       <div className="ev-block-main">
                         <h2 className="ev-block-title t-h5">Event Description</h2>
@@ -318,7 +424,7 @@ export default function Events({ tab = 'details' }) {
                     const hasLinks = Boolean(submissionLink || documentLink || sectionRuleBook)
 
                     return (
-                      <Reveal as="section" key={index} className="ev-block">
+                      <Reveal as="section" id={`sec-detail-${index}`} key={index} className="ev-block">
                         <p className="ev-block-label t-label">
                           {String(index + 1 + sectionOffset).padStart(2, '0')} — {detail.tag}
                         </p>
@@ -351,7 +457,9 @@ export default function Events({ tab = 'details' }) {
                                 )
                               )}
                               {documentLink && (
-                                <ArrowLink href={documentLink}>Open document</ArrowLink>
+                                <ArrowLink href={documentLink}>
+                                  {detail.tag === 'CHALLENGES' ? 'Open case pack' : 'Open document'}
+                                </ArrowLink>
                               )}
                               {sectionRuleBook && detail.ruleBookLink?.trim() !== selectedEvent.ruleBookLink?.trim() && (
                                 <ArrowLink href={sectionRuleBook}>Rule book</ArrowLink>
@@ -374,7 +482,7 @@ export default function Events({ tab = 'details' }) {
                   })}
 
                   {hasContactSection && (
-                    <Reveal as="section" className="ev-block">
+                    <Reveal as="section" id="sec-contact" className="ev-block">
                       <p className="ev-block-label t-label">
                         {String(detailSections.length + sectionOffset + 1).padStart(2, '0')} — CONTACT
                       </p>

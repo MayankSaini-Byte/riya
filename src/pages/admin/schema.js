@@ -136,10 +136,11 @@ export const FORMS = {
           key: 'problemStatements',
           itemLabel: 'Statement',
           summary: item => item.text || 'Untitled statement',
-          blank: () => ({ text: '', url: '' }),
+          blank: () => ({ text: '', url: '', urlLabel: '' }),
           fields: [
             { key: 'text', label: 'Statement', type: 'textarea', rows: 2, required: true, hint: 'Wrap important words in ==double equals== to highlight them.' },
-            { key: 'url', label: 'Reference link', type: 'url' },
+            { key: 'url', label: 'Case material link', type: 'url', hint: 'Link to the case pack, dataset, or reference folder.' },
+            { key: 'urlLabel', label: 'Link button text', type: 'text', max: 40, placeholder: 'Case material', hint: 'Optional. Defaults to "Case material".' },
           ],
         },
       },
