@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { FormattedText, withHighlights } from '../../lib/highlight'
 import { imageUrl } from './media'
 
 // Shared controls for the admin portal. Each one does a single job and states the
@@ -553,6 +554,150 @@ export function ArticleLink({ value, onChange, onFetch, disabled, id, placeholde
         </button>
       </div>
       {message.text && <p className={`alink-msg is-${message.tone}`} role="status">{message.text}</p>}
+    </div>
+  )
+}
+
+// Editable text area with formatting shortcuts (**bold**, *italic*, ==highlight==,
+// `code`, web links and mailto: links) plus an inline live preview.
+export function RichTextField({ id, value, onChange, rows = 4, maxLength, placeholder, disabled, lines = false }) {
+  const areaRef = useRef(null)
+  const [preview, setPreview] = useState(false)
+  const [inserter, setInserter] = useState(null) // null | { kind: 'link' | 'mail', target: '', label: '', start: 0, end: 0 }
+
+  const text = lines ? (Array.isArray(value) ? value.join('\n') : value || '') : (value || '')
+
+  function emit(nextText) {
+    onChange(lines ? nextText.split('\n') : nextText)
+  }
+
+  function wrapSelection(prefix, suffix, fallback) {
+    const el = areaRef.current
+    if (!el || disabled) return
+    const start = el.selectionStart ?? text.length
+    const end = el.selectionEnd ?? text.length
+    const selected = text.slice(start, end)
+    const inner = selected || fallback
+    const next = `${text.slice(0, start)}${prefix}${inner}${suffix}${text.slice(end)}`
+    emit(next)
+    requestAnimationFrame(() => {
+      el.focus()
+      el.setSelectionRange(start + prefix.length, start + prefix.length + inner.length)
+    })
+  }
+
+  function openInserter(kind) {
+    if (disabled) return
+    if (inserter?.kind === kind) {
+      setInserter(null)
+      return
+    }
+    const el = areaRef.current
+    const start = el?.selectionStart ?? text.length
+    const end = el?.selectionEnd ?? text.length
+    const selected = text.slice(start, end).trim()
+    setPreview(false)
+    setInserter({ kind, target: '', label: selected, start, end })
+  }
+
+  function commitInserter() {
+    if (!inserter) return
+    const rawTarget = inserter.target.trim()
+    if (!rawTarget) return
+    const href = inserter.kind === 'mail'
+      ? (rawTarget.toLowerCase().startsWith('mailto:') ? rawTarget : `mailto:${rawTarget}`)
+      : (/^(https?:\/\/|mailto:|tel:|\/)/i.test(rawTarget) ? rawTarget : `https://${rawTarget}`)
+    const label = inserter.label.trim() || (inserter.kind === 'mail' ? rawTarget.replace(/^mailto:/i, '') : rawTarget)
+    const snippet = `[${label}](${href})`
+    const next = `${text.slice(0, inserter.start)}${snippet}${text.slice(inserter.end)}`
+    emit(next)
+    const cursorPos = inserter.start + snippet.length
+    setInserter(null)
+    requestAnimationFrame(() => {
+      areaRef.current?.focus()
+      areaRef.current?.setSelectionRange(cursorPos, cursorPos)
+    })
+  }
+
+  const lineItems = lines ? text.split('\n').filter(line => line.trim()) : []
+
+  return (
+    <div className="arich">
+      <div className="arich-bar" role="toolbar" aria-label="Text formatting">
+        <button type="button" className="arich-btn" disabled={disabled || preview} title="Bold (**text**)" onClick={() => wrapSelection('**', '**', 'bold text')}>
+          <strong>B</strong>
+        </button>
+        <button type="button" className="arich-btn" disabled={disabled || preview} title="Italic (*text*)" onClick={() => wrapSelection('*', '*', 'italic text')}>
+          <em>I</em>
+        </button>
+        <button type="button" className="arich-btn arich-btn-hl" disabled={disabled || preview} title="Highlight (==text==)" onClick={() => wrapSelection('==', '==', 'important')}>
+          Highlight
+        </button>
+        <button type="button" className="arich-btn" disabled={disabled || preview} title="Inline code (`code`)" onClick={() => wrapSelection('`', '`', 'code')}>
+          <code>{'</>'}</code>
+        </button>
+        <span className="arich-sep" aria-hidden="true" />
+        <button type="button" className={`arich-btn${inserter?.kind === 'link' ? ' is-on' : ''}`} disabled={disabled} title="Insert web link" onClick={() => openInserter('link')}>
+          Link
+        </button>
+        <button type="button" className={`arich-btn${inserter?.kind === 'mail' ? ' is-on' : ''}`} disabled={disabled} title="Insert email link (mailto:)" onClick={() => openInserter('mail')}>
+          Mail link
+        </button>
+        <button type="button" className={`arich-btn arich-preview-btn${preview ? ' is-on' : ''}`} onClick={() => { setInserter(null); setPreview(v => !v) }}>
+          {preview ? 'Edit' : 'Preview'}
+        </button>
+      </div>
+
+      {inserter && (
+        <div className="arich-popover">
+          <input
+            type={inserter.kind === 'mail' ? 'email' : 'url'}
+            className="actrl"
+            placeholder={inserter.kind === 'mail' ? 'events@binaryminds.org' : 'https://example.com'}
+            aria-label={inserter.kind === 'mail' ? 'Email address' : 'Link URL'}
+            value={inserter.target}
+            onChange={event => setInserter(curr => ({ ...curr, target: event.target.value }))}
+            onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); commitInserter() } }}
+          />
+          <input
+            type="text"
+            className="actrl"
+            placeholder="Display text (optional)"
+            aria-label="Link display text"
+            value={inserter.label}
+            onChange={event => setInserter(curr => ({ ...curr, label: event.target.value }))}
+            onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); commitInserter() } }}
+          />
+          <button type="button" className="ks-btn ks-btn-primary ks-btn-sm" disabled={!inserter.target.trim()} onClick={commitInserter}>Insert</button>
+          <button type="button" className="ks-btn ks-btn-ghost ks-btn-sm" onClick={() => setInserter(null)}>Cancel</button>
+        </div>
+      )}
+
+      {preview ? (
+        <div className="arich-preview">
+          {!text.trim() ? (
+            <p className="arich-empty">Nothing written yet.</p>
+          ) : lines ? (
+            <ul className="arich-preview-list">
+              {lineItems.map((line, i) => <li key={i}>{withHighlights(line)}</li>)}
+            </ul>
+          ) : (
+            <FormattedText text={text} />
+          )}
+        </div>
+      ) : (
+        <TextArea
+          ref={areaRef}
+          id={id}
+          rows={rows}
+          maxLength={lines ? undefined : maxLength}
+          disabled={disabled}
+          value={text}
+          placeholder={placeholder}
+          onChange={event => emit(event.target.value)}
+        />
+      )}
+      {!lines && <Counter value={text} max={maxLength} />}
     </div>
   )
 }

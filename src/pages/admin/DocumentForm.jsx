@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  ArticleLink, ImageField,
+  ArticleLink, ImageField, RichTextField,
   Chips, Combo, Confirm, Counter, Field, RankPicker, Section, Segmented, Switch, TextArea, TextInput,
 } from './fields'
 import { fromLocalInput, getPath, setPath, slugify, toLocalInput } from './schema'
@@ -72,6 +72,20 @@ function Control({ field, value, document, onField, sources, readOnly, id }) {
     return <Chips {...common} value={value} suggestions={field.options} placeholder={field.placeholder} onChange={next => onField(field.key, next)} />
   }
 
+  if (field.type === 'richText' || field.type === 'richLines') {
+    return (
+      <RichTextField
+        {...common}
+        lines={field.type === 'richLines'}
+        rows={field.rows}
+        maxLength={field.max}
+        value={value}
+        placeholder={field.placeholder}
+        onChange={next => onField(field.key, next)}
+      />
+    )
+  }
+
   if (field.type === 'lines') {
     const text = Array.isArray(value) ? value.join('\n') : value || ''
     return (
@@ -123,7 +137,7 @@ function Control({ field, value, document, onField, sources, readOnly, id }) {
     <>
       <TextInput
         {...common}
-        type={field.type === 'url' ? 'url' : 'text'}
+        type={['url', 'email', 'tel'].includes(field.type) ? field.type : 'text'}
         mono={field.mono}
         maxLength={field.max}
         value={value || ''}
@@ -145,7 +159,7 @@ function FieldRow({ field, document, value, onField, sources, readOnly, idPrefix
       </div>
     )
   }
-  const wide = ['textarea', 'lines', 'chips', 'rank', 'image', 'articleLink', 'portableText'].includes(field.type) || field.key === 'slug.current'
+  const wide = ['textarea', 'lines', 'richText', 'richLines', 'chips', 'rank', 'image', 'articleLink', 'portableText'].includes(field.type) || field.key === 'slug.current'
   return (
     <Field label={field.label} hint={field.hint} required={field.required} htmlFor={id} wide={wide}>
       <Control field={field} value={value} document={document} onField={onField} sources={sources} readOnly={readOnly} id={id} />

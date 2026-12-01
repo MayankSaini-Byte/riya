@@ -31,6 +31,9 @@ function SiteRoutes({ location }) {
       <Route path="/minds" element={gate(pages.showMinds, <Minds />)} />
       <Route path="/minds/:slug" element={gate(pages.showMinds, <MindDetail />)} />
       <Route path="/events" element={gate(pages.showEvents, <Events />)} />
+      <Route path="/events/:eventId" element={gate(pages.showEvents, <Events />)} />
+      <Route path="/events/:eventId/problems" element={gate(pages.showEvents, <Events tab="problems" />)} />
+      <Route path="/events/:eventId/results" element={gate(pages.showEvents, <Events tab="results" />)} />
       <Route path="/build-in-public" element={gate(pages.showBuildInPublic, <BuildInPublic />)} />
       <Route path="/build-in-public/:projectId" element={gate(pages.showBuildInPublic, <BuildInPublicProject />)} />
       <Route path="/blitz" element={<Navigate to="/build-in-public" replace />} />

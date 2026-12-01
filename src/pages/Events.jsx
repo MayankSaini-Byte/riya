@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import PageTransition from '../components/PageTransition'
 import { eventsData } from '../lib/events'
 import eventSpecificData from '../lib/eventSpecificData.json'
@@ -6,14 +7,9 @@ import IdeathonSubmissionModal from '../components/IdeathonSubmissionModal'
 import DeadlineMeter from '../components/DeadlineMeter'
 import ResultsSection from '../components/ResultsSection'
 import { ArrowLink, Reveal, SplitTitle, scrollToTarget } from '../motion'
-import { withHighlights } from '../lib/highlight'
+import { normalizeEventLink, safeHref } from '../lib/eventFormat'
+import { FormattedText, withHighlights } from '../lib/highlight'
 import './Events.css'
-
-const getExternalLink = (url) => {
-  if (!url) return '#'
-  if (url.startsWith('http://') || url.startsWith('https://')) return url
-  return `https://${url}`
-}
 
 const getEventStatus = (event) => {
   if (event.endDate && new Date(event.endDate).getTime() < Date.now()) return 'Completed'
@@ -48,10 +44,14 @@ const Arrow = () => (
   </svg>
 )
 
-export default function Events() {
+function cleanLinkLabel(url) {
+  return String(url || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')
+}
+
+export default function Events({ tab = 'details' }) {
+  const { eventId } = useParams()
   const [events, setEvents] = useState(() => newestFirst(eventsData))
-  const [selectedEvent, setSelectedEvent] = useState(null)
-  const [activeView, setActiveView] = useState('details') // 'details' | 'problems' | 'results'
+  const [loaded, setLoaded] = useState(false)
   const [isSubmissionModalOpen, setIsSubmissionModalOpen] = useState(false)
 
   useEffect(() => {
@@ -64,6 +64,17 @@ export default function Events() {
           ...event,
           id: event.id || event.slug?.current || event._id,
           image: typeof event.image === 'string' ? event.image : '',
+          description: typeof event.description === 'string' ? event.description : '',
+          contactEmail: typeof event.contactEmail === 'string' ? event.contactEmail.trim() : '',
+          organizers: (Array.isArray(event.organizers) ? event.organizers : [])
+            .map(org => ({
+              name: String(org?.name || '').trim(),
+              role: String(org?.role || '').trim(),
+              email: String(org?.email || '').trim(),
+              phone: String(org?.phone || '').trim(),
+              link: String(org?.link || '').trim(),
+            }))
+            .filter(org => org.name || org.email || org.phone || org.link),
           // Blank rows saved from the admin form are skipped, so a half-filled
           // event never shows empty sections or an empty problem list.
           details: (Array.isArray(event.details) ? event.details : [])
@@ -79,36 +90,37 @@ export default function Events() {
         setEvents(newestFirst([...managed, ...eventsData.filter(event => !ids.has(event.id))]))
       })
       .catch(() => {})
+      .finally(() => { if (active) setLoaded(true) })
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    scrollToTarget(0, { immediate: true })
+  }, [eventId, tab])
+
+  const selectedEvent = eventId
+    ? events.find(event => event.id === eventId || event.slug?.current === eventId || event._id === eventId) || null
+    : null
 
   const problemStatements = selectedEvent?.problemStatements || eventSpecificData[selectedEvent?.id] || []
   const status = selectedEvent ? getEventStatus(selectedEvent) : null
   const isOpen = Boolean(selectedEvent?.endDate && new Date() < new Date(selectedEvent.endDate))
   const hasProblems = problemStatements.length > 0
+  const activeView = tab === 'results' ? 'results' : tab === 'problems' ? 'problems' : 'details'
+  const routeId = selectedEvent ? encodeURIComponent(selectedEvent.id) : ''
 
-  const openEvent = (event) => {
-    setSelectedEvent(event)
-    setActiveView('details')
-    scrollToTarget(0, { immediate: true })
-  }
-  const showView = (view) => {
-    setActiveView(view)
-    scrollToTarget(0, { duration: 0.8 })
-  }
-  const goBack = () => {
-    if (activeView !== 'details') {
-      showView('details')
-    } else {
-      setSelectedEvent(null)
-      scrollToTarget(0, { immediate: true })
-    }
-  }
+  const organizers = Array.isArray(selectedEvent?.organizers) ? selectedEvent.organizers : []
+  const contactEmail = selectedEvent?.contactEmail?.trim() || ''
+  const contactHref = safeHref(contactEmail)
+  const hasDescription = Boolean(selectedEvent?.description?.trim())
+  const hasContactSection = organizers.length > 0 || Boolean(contactHref)
+  const detailSections = Array.isArray(selectedEvent?.details) ? selectedEvent.details : []
+  const sectionOffset = hasDescription ? 1 : 0
 
   return (
     <PageTransition className="page events-page" data-theme="dark">
       <div className="events-container container">
-        {!selectedEvent ? (
+        {!eventId ? (
           <div key="list" className="events-view">
             <header className="events-head">
               <SplitTitle as="h1" className="t-hero events-title" trigger="mount" delay={0.1} spacing="0.3em">
@@ -125,7 +137,7 @@ export default function Events() {
                 const cardStatus = getEventStatus(event)
                 return (
                   <Reveal key={event.id} index={i} className="event-card-wrap">
-                    <button type="button" className="event-card" onClick={() => openEvent(event)}>
+                    <Link to={`/events/${encodeURIComponent(event.id)}`} className="event-card">
                       <div className={`event-card__media${event.image ? '' : ' is-blank'}`}>
                         {event.image
                           ? <img src={event.image} alt="" loading="lazy" />
@@ -139,15 +151,32 @@ export default function Events() {
                         <span className="event-card__title t-h4">{event.title}</span>
                         <span className="event-card__cue t-label">Read the brief <Arrow /></span>
                       </span>
-                    </button>
+                    </Link>
                   </Reveal>
                 )
               })}
             </div>
           </div>
+        ) : !selectedEvent ? (
+          !loaded ? (
+            <div key="loading" className="ev-state events-view" role="status">
+              <span className="spinner" aria-hidden="true" />
+              <p className="t-label">Loading event…</p>
+            </div>
+          ) : (
+            <div key="not-found" className="ev-state events-view">
+              <h1 className="t-h3">Event not found</h1>
+              <p className="ev-state__sub">This event may have been moved or unpublished.</p>
+              <ArrowLink reverse to="/events">All events</ArrowLink>
+            </div>
+          )
         ) : (
           <div key={`detail-${selectedEvent.id}`} className="ev events-view">
-            <ArrowLink reverse onClick={goBack} className="back-btn">
+            <ArrowLink
+              reverse
+              to={activeView !== 'details' ? `/events/${routeId}` : '/events'}
+              className="back-btn"
+            >
               {activeView !== 'details' ? 'Back to details' : 'All events'}
             </ArrowLink>
 
@@ -178,14 +207,17 @@ export default function Events() {
 
                 <Reveal className="ev-actions" trigger="mount" delay={0.65}>
                   {selectedEvent.id === 'ideathon' ? (
-                    <ArrowLink variant="solid" onClick={() => showView('results')}>View results</ArrowLink>
+                    <ArrowLink variant="solid" to={`/events/${routeId}/results`}>View results</ArrowLink>
                   ) : isOpen ? (
-                    <ArrowLink variant="solid" href={getExternalLink(selectedEvent.registrationLink)}>Register now</ArrowLink>
+                    <ArrowLink variant="solid" href={normalizeEventLink(selectedEvent.registrationLink) || '#'}>Register now</ArrowLink>
                   ) : (
                     <span className="ev-closed t-label">{withHighlights(selectedEvent.footerText)}</span>
                   )}
                   {selectedEvent.ruleBookLink && (
-                    <ArrowLink href={getExternalLink(selectedEvent.ruleBookLink)}>Rule book</ArrowLink>
+                    <ArrowLink href={normalizeEventLink(selectedEvent.ruleBookLink)}>Rule book</ArrowLink>
+                  )}
+                  {contactHref && (
+                    <ArrowLink href={contactHref}>Email organisers</ArrowLink>
                   )}
                 </Reveal>
 
@@ -206,10 +238,16 @@ export default function Events() {
                     {formatDateTime(selectedEvent.endDate) && (
                       <div><dt className="t-label">Ends</dt><dd>{formatDateTime(selectedEvent.endDate)}</dd></div>
                     )}
+                    {contactHref && (
+                      <div className="ev-facts__wide">
+                        <dt className="t-label">Contact</dt>
+                        <dd><a href={contactHref} className="ev-inline-link ev-inline-mail">{contactEmail}</a></dd>
+                      </div>
+                    )}
                   </dl>
 
                   {hasProblems && activeView !== 'problems' && (
-                    <ArrowLink onClick={() => showView('problems')}>Problem statements</ArrowLink>
+                    <ArrowLink to={`/events/${routeId}/problems`}>Problem statements</ArrowLink>
                   )}
                 </Reveal>
               </div>
@@ -222,51 +260,67 @@ export default function Events() {
             ) : activeView === 'problems' ? (
               <div key="problems-view" className="ev-problems events-view">
                 <h2 className="problems-title t-h3">Problem <em>statements</em></h2>
-                <ol className="problems-list">
-                  {problemStatements.map((point, index) => {
-                    const splitIndex = point.text.indexOf(':')
-                    const hasBoldPrefix = splitIndex !== -1
-                    return (
-                      <Reveal as="li" className="problem-statement-card" key={index} index={index % 4}>
-                        <span className="problem-num t-label">{String(index + 1).padStart(2, '0')}</span>
-                        <div>
-                          <p>
-                            {hasBoldPrefix ? (
-                              <>
-                                <strong>{withHighlights(point.text.substring(0, splitIndex + 1))}</strong>
-                                {withHighlights(point.text.substring(splitIndex + 1))}
-                              </>
-                            ) : withHighlights(point.text)}
-                          </p>
-                          {/* Admin-saved links are plain URLs; built-in ones are { name, link }. */}
-                          {(typeof point.url === 'string' ? point.url.trim() : point.url?.link) && (
-                            <ArrowLink href={getExternalLink(typeof point.url === 'string' ? point.url.trim() : point.url.link)}>
-                              {typeof point.url === 'string' ? 'Reference link' : point.url.name || 'Reference link'}
-                            </ArrowLink>
-                          )}
-                        </div>
-                      </Reveal>
-                    )
-                  })}
-                </ol>
+                {hasProblems ? (
+                  <ol className="problems-list">
+                    {problemStatements.map((point, index) => {
+                      const splitIndex = point.text.indexOf(':')
+                      const hasBoldPrefix = splitIndex !== -1
+                      const rawUrl = typeof point.url === 'string' ? point.url.trim() : point.url?.link
+                      const safePointUrl = normalizeEventLink(rawUrl)
+                      return (
+                        <Reveal as="li" className="problem-statement-card" key={index} index={index % 4}>
+                          <span className="problem-num t-label">{String(index + 1).padStart(2, '0')}</span>
+                          <div>
+                            <p>
+                              {hasBoldPrefix ? (
+                                <>
+                                  <strong>{withHighlights(point.text.substring(0, splitIndex + 1))}</strong>
+                                  {withHighlights(point.text.substring(splitIndex + 1))}
+                                </>
+                              ) : withHighlights(point.text)}
+                            </p>
+                            {/* Admin-saved links are plain URLs; built-in ones are { name, link }. */}
+                            {safePointUrl && (
+                              <ArrowLink href={safePointUrl}>
+                                {typeof point.url === 'string' ? 'Reference link' : point.url.name || 'Reference link'}
+                              </ArrowLink>
+                            )}
+                          </div>
+                        </Reveal>
+                      )
+                    })}
+                  </ol>
+                ) : (
+                  <p className="ev-state__sub">No problem statements have been published for this event yet.</p>
+                )}
               </div>
             ) : (
               <div key="details-view" className="ev-body events-view">
                 <div className="ev-main">
-                  {selectedEvent.details.map((detail, index) => {
+                  {hasDescription && (
+                    <Reveal as="section" className="ev-block">
+                      <p className="ev-block-label t-label">01 — OVERVIEW</p>
+                      <div className="ev-block-main">
+                        <h2 className="ev-block-title t-h5">Event Description</h2>
+                        <FormattedText text={selectedEvent.description} className="ev-description" />
+                      </div>
+                    </Reveal>
+                  )}
+
+                  {detailSections.map((detail, index) => {
                     // Only sections explicitly marked as the submission section get the form.
                     const isSubmission = Boolean(detail.isSubmissionSection)
                     const showProblems = detail.tag === 'CHALLENGES' && hasProblems
                     // Links an organiser adds to a section (e.g. a Google Form for a round).
-                    const submissionLink = detail.submissionLink?.trim()
-                    const documentLink = detail.documentLink?.trim()
-                    const sectionRuleBook = detail.ruleBookLink?.trim()
+                    const submissionLink = normalizeEventLink(detail.submissionLink)
+                    const documentLink = normalizeEventLink(detail.documentLink)
+                    const sectionRuleBook = normalizeEventLink(detail.ruleBookLink)
                     const hasLinks = Boolean(submissionLink || documentLink || sectionRuleBook)
 
                     return (
                       <Reveal as="section" key={index} className="ev-block">
                         <p className="ev-block-label t-label">
-                          {String(index + 1).padStart(2, '0')} — {detail.tag}
+                          {String(index + 1 + sectionOffset).padStart(2, '0')} — {detail.tag}
                         </p>
                         <div className="ev-block-main">
                           <h2 className="ev-block-title t-h5">{detail.sectionTitle}</h2>
@@ -291,16 +345,16 @@ export default function Events() {
                             <div className="ev-block-actions">
                               {submissionLink && (
                                 isOpen ? (
-                                  <ArrowLink variant="solid" href={getExternalLink(submissionLink)}>Submit</ArrowLink>
+                                  <ArrowLink variant="solid" href={submissionLink}>Submit</ArrowLink>
                                 ) : (
                                   <ArrowLink disabled>Submissions closed</ArrowLink>
                                 )
                               )}
                               {documentLink && (
-                                <ArrowLink href={getExternalLink(documentLink)}>Open document</ArrowLink>
+                                <ArrowLink href={documentLink}>Open document</ArrowLink>
                               )}
-                              {sectionRuleBook && sectionRuleBook !== selectedEvent.ruleBookLink && (
-                                <ArrowLink href={getExternalLink(sectionRuleBook)}>Rule book</ArrowLink>
+                              {sectionRuleBook && detail.ruleBookLink?.trim() !== selectedEvent.ruleBookLink?.trim() && (
+                                <ArrowLink href={sectionRuleBook}>Rule book</ArrowLink>
                               )}
                               {isSubmission && !submissionLink && (
                                 isOpen ? (
@@ -310,7 +364,7 @@ export default function Events() {
                                 )
                               )}
                               {showProblems && (
-                                <ArrowLink onClick={() => showView('problems')}>View problem statements</ArrowLink>
+                                <ArrowLink to={`/events/${routeId}/problems`}>View problem statements</ArrowLink>
                               )}
                             </div>
                           )}
@@ -318,6 +372,73 @@ export default function Events() {
                       </Reveal>
                     )
                   })}
+
+                  {hasContactSection && (
+                    <Reveal as="section" className="ev-block">
+                      <p className="ev-block-label t-label">
+                        {String(detailSections.length + sectionOffset + 1).padStart(2, '0')} — CONTACT
+                      </p>
+                      <div className="ev-block-main ev-contact-main">
+                        <h2 className="ev-block-title t-h5">Organisers &amp; Contact</h2>
+
+                        {contactHref && (
+                          <div className="ev-contact-banner">
+                            <span className="t-label ev-contact-banner__label">Event Inquiries</span>
+                            <a href={contactHref} className="ev-inline-link ev-inline-mail">{contactEmail}</a>
+                          </div>
+                        )}
+
+                        {organizers.length > 0 && (
+                          <ul className="ev-organizers">
+                            {organizers.map((org, idx) => {
+                              const orgMail = safeHref(org.email)
+                              const cleanPhone = org.phone.replace(/[^\d+]/g, '')
+                              const orgTel = cleanPhone ? `tel:${cleanPhone}` : ''
+                              const orgUrl = normalizeEventLink(org.link)
+                              return (
+                                <li key={`${org.name || org.email || idx}`} className="ev-organizer-card">
+                                  <div className="ev-organizer-head">
+                                    {org.role && <p className="t-label ev-organizer-role">{org.role}</p>}
+                                    <h3 className="ev-organizer-name">{org.name || 'Organiser'}</h3>
+                                  </div>
+                                  {(orgMail || orgTel || orgUrl) && (
+                                    <dl className="ev-organizer-meta">
+                                      {orgMail && (
+                                        <div>
+                                          <dt className="t-label">Email</dt>
+                                          <dd>
+                                            <a href={orgMail} className="ev-inline-link ev-inline-mail">{org.email}</a>
+                                          </dd>
+                                        </div>
+                                      )}
+                                      {orgTel && (
+                                        <div>
+                                          <dt className="t-label">Contact</dt>
+                                          <dd>
+                                            <a href={orgTel} className="ev-inline-link">{org.phone}</a>
+                                          </dd>
+                                        </div>
+                                      )}
+                                      {orgUrl && (
+                                        <div>
+                                          <dt className="t-label">Link</dt>
+                                          <dd>
+                                            <a href={orgUrl} target="_blank" rel="noopener noreferrer" className="ev-inline-link">
+                                              {cleanLinkLabel(orgUrl)}
+                                            </a>
+                                          </dd>
+                                        </div>
+                                      )}
+                                    </dl>
+                                  )}
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        )}
+                      </div>
+                    </Reveal>
+                  )}
                 </div>
               </div>
             )}

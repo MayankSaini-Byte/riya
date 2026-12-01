@@ -73,9 +73,10 @@ export const FORMS = {
         open: true,
         fields: [
           { key: 'title', label: 'Event name', type: 'text', required: true, max: 140, placeholder: 'Let the Ideas Flow' },
-          { key: 'slug.current', label: 'URL slug', type: 'slug', mono: true, required: true, from: 'title', hint: 'Used in the public link. Lowercase letters, numbers and hyphens.' },
+          { key: 'slug.current', label: 'URL slug', type: 'slug', mono: true, required: true, from: 'title', hint: 'Used in the public link (/events/this-value). Lowercase letters, numbers and hyphens.' },
           { key: 'type', label: 'Event format', type: 'combo', options: EVENT_TYPES, hint: 'Pick one or type your own.' },
           { key: 'status', label: 'Live status', type: 'segmented', options: EVENT_STATUSES, hint: 'Shown as the badge on the event card.' },
+          { key: 'description', label: 'Description', type: 'richText', rows: 5, max: 3000, placeholder: 'Describe the event, who it is for, and what participants will do...', hint: 'Customize with **bold**, *italic*, ==highlight==, `code`, [links](https://...) and [mail links](mailto:...). Blank lines start a new paragraph; lines starting with "- " become bullets.' },
         ],
       },
       {
@@ -90,9 +91,26 @@ export const FORMS = {
         fields: [
           { key: 'registrationLink', label: 'Registration link', type: 'url', hint: LINK_HINT },
           { key: 'ruleBookLink', label: 'Rule book link', type: 'url', hint: LINK_HINT },
+          { key: 'contactEmail', label: 'Event contact email', type: 'email', max: 160, placeholder: 'events@binaryminds.org', hint: 'Optional. Adds a direct mailto: link on the event page.' },
           { key: 'image', label: 'Cover image', type: 'image', mode: 'asset', hint: 'Uploaded to Sanity. Shown on the event card and page.' },
-          { key: 'footerText', label: 'Footer note', type: 'textarea', rows: 2, max: 240, placeholder: 'Event concluded. Thanks for participating.', hint: 'Wrap important words in ==double equals== to highlight them.' },
+          { key: 'footerText', label: 'Footer note', type: 'richText', rows: 2, max: 240, placeholder: 'Event concluded. Thanks for participating.', hint: 'Supports **bold**, ==highlight==, and [mail links](mailto:...).' },
         ],
+      },
+      {
+        title: 'Organisers & contact',
+        array: {
+          key: 'organizers',
+          itemLabel: 'Organiser',
+          summary: item => [item.name, item.role].filter(Boolean).join(' · ') || 'Unnamed organiser',
+          blank: () => ({ name: '', role: '', email: '', phone: '', link: '' }),
+          fields: [
+            { key: 'name', label: 'Organiser name', type: 'text', required: true, max: 100, placeholder: 'Riya Sharma' },
+            { key: 'role', label: 'Role', type: 'text', max: 80, placeholder: 'Event Lead' },
+            { key: 'email', label: 'Email', type: 'email', max: 160, placeholder: 'organiser@iitmbs.ac.in', hint: 'Shown as a clickable mailto: link.' },
+            { key: 'phone', label: 'Phone / WhatsApp', type: 'tel', max: 40, placeholder: '+91 98765 43210' },
+            { key: 'link', label: 'Profile or social link', type: 'url', hint: LINK_HINT },
+          ],
+        },
       },
       {
         title: 'Detail sections',
@@ -104,7 +122,7 @@ export const FORMS = {
           fields: [
             { key: 'sectionTitle', label: 'Section heading', type: 'text', required: true, placeholder: 'About the Event' },
             { key: 'tag', label: 'Label', type: 'combo', options: SECTION_TAGS },
-            { key: 'content', label: 'Points', type: 'lines', rows: 5, hint: 'One point per line. Wrap important words in ==double equals== to highlight them.' },
+            { key: 'content', label: 'Points', type: 'richLines', rows: 5, hint: 'One point per line. Customize text with **bold**, *italic*, ==highlight==, `code`, [links](https://...) or [mail links](mailto:...).' },
             { key: 'isSubmissionSection', label: 'This is the submission section', type: 'switch', hint: 'Shows the submission box on the public page.' },
             { key: 'submissionLink', label: 'Submission link', type: 'url' },
             { key: 'ruleBookLink', label: 'Rule book link', type: 'url' },
@@ -255,7 +273,7 @@ export const FORMS = {
 
 export function blankDocument(type) {
   const base = { _type: type, title: '', slug: { _type: 'slug', current: '' }, publicationStatus: 'draft' }
-  if (type === 'siteEvent') return { ...base, type: '', status: 'Upcoming', startDate: '', endDate: '', registrationLink: '', ruleBookLink: '', image: '', footerText: '', details: [], problemStatements: [] }
+  if (type === 'siteEvent') return { ...base, type: '', status: 'Upcoming', description: '', startDate: '', endDate: '', registrationLink: '', ruleBookLink: '', contactEmail: '', image: '', footerText: '', organizers: [], details: [], problemStatements: [] }
   if (type === 'siteResult') return { ...base, eventId: '', eyebrow: '', subtitle: '', top3: [], honorableMentions: [] }
   if (type === 'mind') return { ...base, articleUrl: '', excerpt: '', siteName: '', authorName: '', publishedAt: '', tags: [], body: [] }
   return { ...base, body: '', startsAt: '', endsAt: '' }
